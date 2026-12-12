@@ -158,7 +158,10 @@ a cache miss tries the Web API first.
   browser. A pause opens on a 429 (the Retry-After value, clamped to 1-300 s,
   30 s if absent or unreadable), on a refused or failing token request (60 s),
   and on a timeout, a network error or a 5xx (30 s). A 404, a 403 and an
-  unexpected response body open none.
+  unexpected response body from the API open none.
+- A Spotify-owned editorial playlist counts as `error`, not `not_found`: its
+  metadata loads with no items object, so the attempt fails on the shape of a
+  200 and the browser resolves it. A steady `error` count on playlists is that.
 
 ### Items that cannot be resolved
 
