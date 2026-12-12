@@ -21,6 +21,25 @@ export const scrapeDuration = new Histogram({
   registers: [registry],
 })
 
+// One sample per API attempt, so the fast path's hit rate and the reasons it
+// gives way to the browser are readable without grepping logs.
+export const apiAttempts = new Counter({
+  name: 'sleevenote_api_attempts_total',
+  help: 'Spotify Web API attempts, by entity type and outcome.',
+  labelNames: ['type', 'outcome'] as const,
+  registers: [registry],
+})
+
+// Only `served` or `failed`: the per-reason split lives in apiAttempts, and a
+// histogram multiplied by nine outcomes is mostly empty buckets.
+export const apiDuration = new Histogram({
+  name: 'sleevenote_api_duration_seconds',
+  help: 'Wall-clock time of one Spotify Web API attempt, by whether it served.',
+  labelNames: ['outcome'] as const,
+  buckets: [0.1, 0.25, 0.5, 1, 2.5, 5, 10, 15],
+  registers: [registry],
+})
+
 // `reason` lets a dashboard tell a Spotify redesign from a network blip
 // without grepping logs.
 export const scrapeFailures = new Counter({

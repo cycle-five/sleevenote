@@ -9,6 +9,10 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       PORT: "3000"
+      # Both optional. Unset means browser only; set both to try the Spotify
+      # Web API first. Setting just one is a startup error.
+      SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
+      SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:-}
     ports:
       # This host's OWN address on the network you intend to serve -- never
       # 0.0.0.0, which would silently start publishing on any interface the

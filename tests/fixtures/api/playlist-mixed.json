@@ -1,0 +1,283 @@
+{
+ "collaborative": false,
+ "description": "Interesting...",
+ "external_urls": {
+  "spotify": "https://open.spotify.com/playlist/3tlExkExp1aaYcU91Qhp79"
+ },
+ "href": "https://api.spotify.com/v1/playlists/3tlExkExp1aaYcU91Qhp79",
+ "id": "3tlExkExp1aaYcU91Qhp79",
+ "images": [
+  {
+   "height": null,
+   "url": "https://i.scdn.co/image/ab67616d00001e02129a2d62f242fdc175c9131c",
+   "width": null
+  }
+ ],
+ "name": "Song, Podcast, Local file",
+ "owner": {
+  "display_name": "Lothrop",
+  "external_urls": {
+   "spotify": "https://open.spotify.com/user/example-user"
+  },
+  "href": "https://api.spotify.com/v1/users/example-user",
+  "id": "example-user",
+  "type": "user",
+  "uri": "spotify:user:example-user"
+ },
+ "public": true,
+ "items": {
+  "href": "https://api.spotify.com/v1/playlists/3tlExkExp1aaYcU91Qhp79/items?offset=0&limit=100",
+  "items": [
+   {
+    "added_at": "2026-08-28T12:20:47Z",
+    "is_local": false,
+    "item": {
+     "is_playable": true,
+     "explicit": true,
+     "type": "track",
+     "episode": false,
+     "track": true,
+     "album": {
+      "is_playable": true,
+      "type": "album",
+      "album_type": "single",
+      "href": "https://api.spotify.com/v1/albums/1PPuswNaTZCwtBNuoo5m3q",
+      "id": "1PPuswNaTZCwtBNuoo5m3q",
+      "images": [
+       {
+        "url": "https://i.scdn.co/image/ab67616d0000b273129a2d62f242fdc175c9131c",
+        "width": 640,
+        "height": 640
+       },
+       {
+        "url": "https://i.scdn.co/image/ab67616d00001e02129a2d62f242fdc175c9131c",
+        "width": 300,
+        "height": 300
+       },
+       {
+        "url": "https://i.scdn.co/image/ab67616d00004851129a2d62f242fdc175c9131c",
+        "width": 64,
+        "height": 64
+       }
+      ],
+      "name": "Oh Shit I'm Feeling It",
+      "release_date": "2023-01-30",
+      "release_date_precision": "day",
+      "uri": "spotify:album:1PPuswNaTZCwtBNuoo5m3q",
+      "artists": [
+       {
+        "external_urls": {
+         "spotify": "https://open.spotify.com/artist/1Mn8sRIsjNc5mBwGbWtBfU"
+        },
+        "href": "https://api.spotify.com/v1/artists/1Mn8sRIsjNc5mBwGbWtBfU",
+        "id": "1Mn8sRIsjNc5mBwGbWtBfU",
+        "name": "DjCorny",
+        "type": "artist",
+        "uri": "spotify:artist:1Mn8sRIsjNc5mBwGbWtBfU"
+       }
+      ],
+      "external_urls": {
+       "spotify": "https://open.spotify.com/album/1PPuswNaTZCwtBNuoo5m3q"
+      },
+      "total_tracks": 1
+     },
+     "artists": [
+      {
+       "external_urls": {
+        "spotify": "https://open.spotify.com/artist/1Mn8sRIsjNc5mBwGbWtBfU"
+       },
+       "href": "https://api.spotify.com/v1/artists/1Mn8sRIsjNc5mBwGbWtBfU",
+       "id": "1Mn8sRIsjNc5mBwGbWtBfU",
+       "name": "DjCorny",
+       "type": "artist",
+       "uri": "spotify:artist:1Mn8sRIsjNc5mBwGbWtBfU"
+      }
+     ],
+     "disc_number": 1,
+     "track_number": 1,
+     "duration_ms": 215484,
+     "external_ids": {
+      "isrc": "US7VG2398568"
+     },
+     "external_urls": {
+      "spotify": "https://open.spotify.com/track/2VG79EDgLOcGhWiEZvlmKH"
+     },
+     "href": "https://api.spotify.com/v1/tracks/2VG79EDgLOcGhWiEZvlmKH",
+     "id": "2VG79EDgLOcGhWiEZvlmKH",
+     "name": "Oh Shit I'm Feeling It",
+     "uri": "spotify:track:2VG79EDgLOcGhWiEZvlmKH",
+     "is_local": false
+    }
+   },
+   {
+    "added_at": "2026-08-28T12:20:51Z",
+    "is_local": false,
+    "item": {
+     "is_playable": true,
+     "explicit": false,
+     "type": "episode",
+     "episode": false,
+     "track": true,
+     "album": {
+      "type": "show",
+      "album_type": "compilation",
+      "href": "https://api.spotify.com/v1/shows/4XPl3uEEL9hvqMkoZrzbx5",
+      "id": "4XPl3uEEL9hvqMkoZrzbx5",
+      "images": [
+       {
+        "height": 640,
+        "url": "https://i.scdn.co/image/ab6765630000ba8ad27c58dc12f1c25fb933dd86",
+        "width": 640
+       },
+       {
+        "height": 300,
+        "url": "https://i.scdn.co/image/ab67656300005f1fd27c58dc12f1c25fb933dd86",
+        "width": 300
+       },
+       {
+        "height": 64,
+        "url": "https://i.scdn.co/image/ab6765630000f68dd27c58dc12f1c25fb933dd86",
+        "width": 64
+       }
+      ],
+      "name": "Darknet Diaries",
+      "release_date": null,
+      "release_date_precision": null,
+      "uri": "spotify:show:4XPl3uEEL9hvqMkoZrzbx5",
+      "artists": [
+       {
+        "external_urls": {
+         "spotify": "https://open.spotify.com/show/4XPl3uEEL9hvqMkoZrzbx5"
+        },
+        "href": "https://api.spotify.com/v1/shows/4XPl3uEEL9hvqMkoZrzbx5",
+        "id": "4XPl3uEEL9hvqMkoZrzbx5",
+        "name": null,
+        "type": "Darknet Diaries",
+        "uri": "spotify:show:4XPl3uEEL9hvqMkoZrzbx5"
+       }
+      ],
+      "external_urls": {
+       "spotify": "https://open.spotify.com/album/4XPl3uEEL9hvqMkoZrzbx5"
+      },
+      "total_tracks": 1
+     },
+     "artists": [
+      {
+       "external_urls": {
+        "spotify": "https://open.spotify.com/show/4XPl3uEEL9hvqMkoZrzbx5"
+       },
+       "href": "https://api.spotify.com/v1/shows/4XPl3uEEL9hvqMkoZrzbx5",
+       "id": "4XPl3uEEL9hvqMkoZrzbx5",
+       "name": null,
+       "type": "Darknet Diaries",
+       "uri": "spotify:show:4XPl3uEEL9hvqMkoZrzbx5"
+      }
+     ],
+     "disc_number": 0,
+     "track_number": 0,
+     "duration_ms": 2429088,
+     "external_ids": {
+      "spotify": "https://open.spotify.com/episode/6CQAC1k7sUVk8FQsXABlRU"
+     },
+     "external_urls": {
+      "spotify": "https://open.spotify.com/episode/6CQAC1k7sUVk8FQsXABlRU"
+     },
+     "href": "https://api.spotify.com/v1/episodes/6CQAC1k7sUVk8FQsXABlRU",
+     "id": "6CQAC1k7sUVk8FQsXABlRU",
+     "name": "178: Ubiquiti",
+     "uri": "spotify:episode:6CQAC1k7sUVk8FQsXABlRU",
+     "is_local": false
+    }
+   },
+   {
+    "added_at": "2026-08-28T12:25:23Z",
+    "is_local": true,
+    "item": {
+     "album": {
+      "album_type": null,
+      "external_urls": {},
+      "href": null,
+      "id": null,
+      "images": [],
+      "name": "",
+      "release_date": null,
+      "release_date_precision": null,
+      "type": "album",
+      "uri": null,
+      "artists": []
+     },
+     "artists": [
+      {
+       "external_urls": {},
+       "href": null,
+       "id": null,
+       "name": "",
+       "type": "artist",
+       "uri": null
+      }
+     ],
+     "explicit": false,
+     "type": "track",
+     "disc_number": 0,
+     "external_ids": {},
+     "external_urls": {},
+     "href": null,
+     "id": null,
+     "duration_ms": 25000,
+     "name": "rudin-real-numbers-stopped-the-greeks-2000-years-earlier",
+     "uri": "spotify:local:::rudin-real-numbers-stopped-the-greeks-2000-years-earlier:25",
+     "track_number": 0,
+     "is_local": true
+    }
+   },
+   {
+    "added_at": "2026-08-28T12:53:18Z",
+    "is_local": true,
+    "item": {
+     "album": {
+      "album_type": null,
+      "external_urls": {},
+      "href": null,
+      "id": null,
+      "images": [],
+      "name": "",
+      "release_date": null,
+      "release_date_precision": null,
+      "type": "album",
+      "uri": null,
+      "artists": []
+     },
+     "artists": [
+      {
+       "external_urls": {},
+       "href": null,
+       "id": null,
+       "name": "",
+       "type": "artist",
+       "uri": null
+      }
+     ],
+     "explicit": false,
+     "type": "track",
+     "disc_number": 0,
+     "external_ids": {},
+     "external_urls": {},
+     "href": null,
+     "id": null,
+     "duration_ms": 141000,
+     "name": "Ezra Pound (3) Poems",
+     "uri": "spotify:local:::Ezra+Pound+%283%29+Poems:141",
+     "track_number": 0,
+     "is_local": true
+    }
+   }
+  ],
+  "limit": 100,
+  "next": null,
+  "offset": 0,
+  "previous": null,
+  "total": 4
+ },
+ "type": "playlist",
+ "uri": "spotify:playlist:3tlExkExp1aaYcU91Qhp79"
+}

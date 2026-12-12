@@ -647,3 +647,75 @@ worst-case tail. It moves latency onto the request path rather than off it.
 The wait above is sufficient on its own: with it, a cold context's first
 extraction succeeds. If warming is ever revisited, it needs to happen somewhere
 that is genuinely off the request path.
+
+## The Web API fast path
+
+Added in 0.7.0, optional, and off unless both `SPOTIFY_CLIENT_ID` and
+`SPOTIFY_CLIENT_SECRET` are set. Full design:
+`docs/superpowers/specs/2026-12-12-spotify-api-fast-path-design.md`.
+
+### What was measured, 2026-12-12
+
+| Call | Result |
+|---|---|
+| `GET /v1/tracks/{id}` | 200 in ~0.4 s |
+| `GET /v1/albums/{id}` and `/albums/{id}/tracks` | 200; tracks 50 at a time |
+| `GET /v1/playlists/{id}` and `/playlists/{id}/items` | 200 for a user playlist (16 of 16) |
+| `GET /v1/playlists/{id}/tracks` (the old path) | 403 |
+| `/playlists/{id}/items` for a Spotify-owned editorial playlist | 404 (its metadata loads) |
+
+Spotify's February 2026 changelog says playlist items are returned only for the
+user's own playlists. The key returned another user's playlist anyway. That
+may be tightened, which is why every API failure has to degrade to the browser
+rather than to an error.
+
+### Only the browser decides not-found
+
+An API 404 is a reason to fall back, nothing more. The editorial-playlist case
+above is a 404 for a link that is perfectly resolvable, so treating an API 404
+as absence would turn a working link into a failure and write a negative cache
+entry for it. The browser is the authority on absence (see "Absence has to be
+evidenced"), so it alone writes the negative cache.
+
+### The API never serves a short or empty listing
+
+A listing is served only when `tracks.length + unresolvedItems` equals the
+API's `total`, the same rule `normalize.ts` applies. A listing that cannot be
+paged to the end, one longer than the page cap, or one with `total` 0 falls
+back. Partial listings are a policy the browser path owns (see "Partial
+listings are a policy choice"); the API path having a second, quieter policy
+would make the same link answer differently depending on which path happened to
+run.
+
+### The API path never serves a listing with no tracks
+
+A listing whose `total` is 0, or whose every entry is local, null or otherwise
+unresolvable, maps to zero tracks. The browser path throws
+`ExtractionEmptyError` for a listing that declares items and recognises none,
+and that is never cached. The API path does the same (outcome `empty`) so the
+browser gets the link, rather than a 200 with no tracks being cached for the
+whole TTL.
+
+### Cool-downs keep a failing API off the request path
+
+`cooling_down` is an attempt that never happened: an earlier one opened a pause
+and the request went straight to the browser. 429 opens it for Retry-After
+(clamped to 1-300 s, 30 s by default); a refused or failing token request for
+60 s; a timeout, a network error or a 5xx for 30 s (`OUTAGE_COOLDOWN_MS`), so
+an outage costs one deadline, not one per request. A 404/403 or an unexpected
+200 body says something about that link or that response, not about the API's
+health, so they open nothing. In the duration histogram `outcome` is only
+`served` or `failed`.
+
+Each attempt also owns one `AbortController`, aborted at the deadline and on
+any failure, so sibling page requests stop rather than competing with the
+browser fallback.
+
+### The browser's budget is what the API attempt left
+
+The attempt runs inside the same `produce()` that the single-flight lock
+covers, so its time counts against `PRODUCE_BUDGET_MS`. The browser fallback is
+handed `PRODUCE_BUDGET_MS` minus the time already spent, which keeps the lock's
+TTL a true bound on the whole produce. That is why `loadConfig` rejects a
+`SPOTIFY_API_TIMEOUT_MS` that, with the pool wait cap, leaves the browser no
+room.

@@ -3,6 +3,7 @@ import { RedisStore } from './store.js'
 import { createPool, type PoolOptions } from './browser.js'
 import { extract } from './extract.js'
 import { buildServer } from './server.js'
+import { createSpotifyApi } from './spotify-api.js'
 import { buildInfo, browserLaunches, browserLaunchFailures } from './metrics.js'
 import { readVersion } from './version.js'
 
@@ -55,10 +56,17 @@ async function main(): Promise<void> {
   const cfg = loadConfig(process.env)
   const store = new RedisStore(cfg.redisUrl)
   const pool = await createPool(cfg, poolOptionsFor((code) => process.exit(code)))
-  const app = buildServer({ cfg, store, pool, extract })
+  const api = cfg.spotifyApi === null ? undefined : createSpotifyApi(cfg.spotifyApi)
+  const app = buildServer({ cfg, store, pool, extract, api })
 
   await app.listen({ port: cfg.port, host: '0.0.0.0' })
   app.log.info(`sleevenote ${version} listening on :${cfg.port}`)
+  // Whether, never with what: the id and secret stay out of every line.
+  app.log.info(
+    api === undefined
+      ? 'Spotify API fast path off: no client id configured, the browser answers everything'
+      : 'Spotify API fast path on: the API is tried before the browser',
+  )
 
   let shuttingDown = false
   async function shutdown(signal: string): Promise<void> {

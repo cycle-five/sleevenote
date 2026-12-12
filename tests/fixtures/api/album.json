@@ -1,0 +1,1428 @@
+{
+ "album_type": "compilation",
+ "total_tracks": 60,
+ "external_urls": {
+  "spotify": "https://open.spotify.com/album/5s5svl5DzlSmEvkjuL8Upw"
+ },
+ "href": "https://api.spotify.com/v1/albums/5s5svl5DzlSmEvkjuL8Upw",
+ "id": "5s5svl5DzlSmEvkjuL8Upw",
+ "images": [
+  {
+   "url": "https://i.scdn.co/image/ab67616d0000b2730a8e47fff104c12be39d234c",
+   "height": 640,
+   "width": 640
+  },
+  {
+   "url": "https://i.scdn.co/image/ab67616d00001e020a8e47fff104c12be39d234c",
+   "height": 300,
+   "width": 300
+  },
+  {
+   "url": "https://i.scdn.co/image/ab67616d000048510a8e47fff104c12be39d234c",
+   "height": 64,
+   "width": 64
+  }
+ ],
+ "name": "60 Original Hits",
+ "release_date": "2009-07-25",
+ "release_date_precision": "day",
+ "type": "album",
+ "uri": "spotify:album:5s5svl5DzlSmEvkjuL8Upw",
+ "artists": [
+  {
+   "external_urls": {
+    "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+   },
+   "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+   "id": "43ZHCT0cAZBISjO8DG9PnE",
+   "name": "Elvis Presley",
+   "type": "artist",
+   "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+  }
+ ],
+ "tracks": {
+  "href": "https://api.spotify.com/v1/albums/5s5svl5DzlSmEvkjuL8Upw/tracks?offset=0&limit=50",
+  "limit": 50,
+  "next": "https://api.spotify.com/v1/albums/5s5svl5DzlSmEvkjuL8Upw/tracks?offset=50&limit=50",
+  "offset": 0,
+  "previous": null,
+  "total": 60,
+  "items": [
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 129880,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/2h8wlptrZOjSnZQKoNnLge"
+    },
+    "href": "https://api.spotify.com/v1/tracks/2h8wlptrZOjSnZQKoNnLge",
+    "id": "2h8wlptrZOjSnZQKoNnLge",
+    "name": "King Creole",
+    "track_number": 1,
+    "type": "track",
+    "uri": "spotify:track:2h8wlptrZOjSnZQKoNnLge",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 138626,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/2a7KJl4wSNPfyXXRywqW8f"
+    },
+    "href": "https://api.spotify.com/v1/tracks/2a7KJl4wSNPfyXXRywqW8f",
+    "id": "2a7KJl4wSNPfyXXRywqW8f",
+    "restrictions": {
+     "reason": "market"
+    },
+    "name": "Hound Dog",
+    "track_number": 2,
+    "type": "track",
+    "uri": "spotify:track:2a7KJl4wSNPfyXXRywqW8f",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 119373,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/0fTKNuSuhL56Dyn1eL1cL1"
+    },
+    "href": "https://api.spotify.com/v1/tracks/0fTKNuSuhL56Dyn1eL1cL1",
+    "id": "0fTKNuSuhL56Dyn1eL1cL1",
+    "name": "All Shook Up",
+    "track_number": 3,
+    "type": "track",
+    "uri": "spotify:track:0fTKNuSuhL56Dyn1eL1cL1",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 138706,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/5pM3PQYMn6FQZBPfASVn88"
+    },
+    "href": "https://api.spotify.com/v1/tracks/5pM3PQYMn6FQZBPfASVn88",
+    "id": "5pM3PQYMn6FQZBPfASVn88",
+    "restrictions": {
+     "reason": "market"
+    },
+    "name": "Trouble",
+    "track_number": 4,
+    "type": "track",
+    "uri": "spotify:track:5pM3PQYMn6FQZBPfASVn88",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 175266,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/7gJZanzzjccwInIAaVEGaw"
+    },
+    "href": "https://api.spotify.com/v1/tracks/7gJZanzzjccwInIAaVEGaw",
+    "id": "7gJZanzzjccwInIAaVEGaw",
+    "name": "Don't",
+    "track_number": 5,
+    "type": "track",
+    "uri": "spotify:track:7gJZanzzjccwInIAaVEGaw",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 139093,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/0o99hZzsvO99xMrANzY2eH"
+    },
+    "href": "https://api.spotify.com/v1/tracks/0o99hZzsvO99xMrANzY2eH",
+    "id": "0o99hZzsvO99xMrANzY2eH",
+    "name": "Baby Let’s Play House",
+    "track_number": 6,
+    "type": "track",
+    "uri": "spotify:track:0o99hZzsvO99xMrANzY2eH",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 149880,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/0UlBctzHINhAPfaPpyAJg5"
+    },
+    "href": "https://api.spotify.com/v1/tracks/0UlBctzHINhAPfaPpyAJg5",
+    "id": "0UlBctzHINhAPfaPpyAJg5",
+    "name": "Jailhouse Rock",
+    "track_number": 7,
+    "type": "track",
+    "uri": "spotify:track:0UlBctzHINhAPfaPpyAJg5",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 136960,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/2je0LTqaH8XykCusNSDBO4"
+    },
+    "href": "https://api.spotify.com/v1/tracks/2je0LTqaH8XykCusNSDBO4",
+    "id": "2je0LTqaH8XykCusNSDBO4",
+    "name": "Poor Boy",
+    "track_number": 8,
+    "type": "track",
+    "uri": "spotify:track:2je0LTqaH8XykCusNSDBO4",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 119426,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/0j8K68fcjN6l0QwxZBUj4i"
+    },
+    "href": "https://api.spotify.com/v1/tracks/0j8K68fcjN6l0QwxZBUj4i",
+    "id": "0j8K68fcjN6l0QwxZBUj4i",
+    "name": "That's All Right - Mama",
+    "track_number": 9,
+    "type": "track",
+    "uri": "spotify:track:0j8K68fcjN6l0QwxZBUj4i",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 137946,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/7A8CU0ZHXpnhgn8iIK4gxW"
+    },
+    "href": "https://api.spotify.com/v1/tracks/7A8CU0ZHXpnhgn8iIK4gxW",
+    "id": "7A8CU0ZHXpnhgn8iIK4gxW",
+    "name": "Any Way You Want Me - That's How I Will Be",
+    "track_number": 10,
+    "type": "track",
+    "uri": "spotify:track:7A8CU0ZHXpnhgn8iIK4gxW",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 161426,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/1kYVdf74t1btIWodMqY23D"
+    },
+    "href": "https://api.spotify.com/v1/tracks/1kYVdf74t1btIWodMqY23D",
+    "id": "1kYVdf74t1btIWodMqY23D",
+    "name": "I Want You, I Need You, I Love You",
+    "track_number": 11,
+    "type": "track",
+    "uri": "spotify:track:1kYVdf74t1btIWodMqY23D",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 148600,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/0EQnGYGM5Kj5BZU6wYMzDt"
+    },
+    "href": "https://api.spotify.com/v1/tracks/0EQnGYGM5Kj5BZU6wYMzDt",
+    "id": "0EQnGYGM5Kj5BZU6wYMzDt",
+    "name": "Anyplace Is Paradise",
+    "track_number": 12,
+    "type": "track",
+    "uri": "spotify:track:0EQnGYGM5Kj5BZU6wYMzDt",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 107946,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/6xZKL3LwCsz7LorzzqUfJR"
+    },
+    "href": "https://api.spotify.com/v1/tracks/6xZKL3LwCsz7LorzzqUfJR",
+    "id": "6xZKL3LwCsz7LorzzqUfJR",
+    "name": "Let Me Be Your - Teddy Bear",
+    "track_number": 13,
+    "type": "track",
+    "uri": "spotify:track:6xZKL3LwCsz7LorzzqUfJR",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 251346,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/03cRsvR8SFeB9tlr1LN5Nn"
+    },
+    "href": "https://api.spotify.com/v1/tracks/03cRsvR8SFeB9tlr1LN5Nn",
+    "id": "03cRsvR8SFeB9tlr1LN5Nn",
+    "name": "Old Shep",
+    "track_number": 14,
+    "type": "track",
+    "uri": "spotify:track:03cRsvR8SFeB9tlr1LN5Nn",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 166506,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/3S0PvA9TRIULGg4awvGnfU"
+    },
+    "href": "https://api.spotify.com/v1/tracks/3S0PvA9TRIULGg4awvGnfU",
+    "id": "3S0PvA9TRIULGg4awvGnfU",
+    "restrictions": {
+     "reason": "market"
+    },
+    "name": "Love Me Tender",
+    "track_number": 15,
+    "type": "track",
+    "uri": "spotify:track:3S0PvA9TRIULGg4awvGnfU",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 146866,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/2bhjrlH80B0KXa0N6tEILg"
+    },
+    "href": "https://api.spotify.com/v1/tracks/2bhjrlH80B0KXa0N6tEILg",
+    "id": "2bhjrlH80B0KXa0N6tEILg",
+    "name": "I Got A Woman",
+    "track_number": 16,
+    "type": "track",
+    "uri": "spotify:track:2bhjrlH80B0KXa0N6tEILg",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 135506,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/5pFhP88AIPi9Akr79myStj"
+    },
+    "href": "https://api.spotify.com/v1/tracks/5pFhP88AIPi9Akr79myStj",
+    "id": "5pFhP88AIPi9Akr79myStj",
+    "name": "Wear My Ring Around Your Neck",
+    "track_number": 17,
+    "type": "track",
+    "uri": "spotify:track:5pFhP88AIPi9Akr79myStj",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 114213,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/3oSkQ3wrvPvtrCAz429D6U"
+    },
+    "href": "https://api.spotify.com/v1/tracks/3oSkQ3wrvPvtrCAz429D6U",
+    "id": "3oSkQ3wrvPvtrCAz429D6U",
+    "name": "You're So Square - Baby I Don't Care",
+    "track_number": 18,
+    "type": "track",
+    "uri": "spotify:track:3oSkQ3wrvPvtrCAz429D6U",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 146920,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/1WwiYCXUHWVRRBJvvk1wcp"
+    },
+    "href": "https://api.spotify.com/v1/tracks/1WwiYCXUHWVRRBJvvk1wcp",
+    "id": "1WwiYCXUHWVRRBJvvk1wcp",
+    "name": "Paralyzed",
+    "track_number": 19,
+    "type": "track",
+    "uri": "spotify:track:1WwiYCXUHWVRRBJvvk1wcp",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 135480,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/13Iihl0ZjuVFEKFEZGNSIg"
+    },
+    "href": "https://api.spotify.com/v1/tracks/13Iihl0ZjuVFEKFEZGNSIg",
+    "id": "13Iihl0ZjuVFEKFEZGNSIg",
+    "name": "Good Rockin' Tonight",
+    "track_number": 20,
+    "type": "track",
+    "uri": "spotify:track:13Iihl0ZjuVFEKFEZGNSIg",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 157400,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/21BKjteGjgBwvSsIV97eHc"
+    },
+    "href": "https://api.spotify.com/v1/tracks/21BKjteGjgBwvSsIV97eHc",
+    "id": "21BKjteGjgBwvSsIV97eHc",
+    "name": "Money Honey",
+    "track_number": 21,
+    "type": "track",
+    "uri": "spotify:track:21BKjteGjgBwvSsIV97eHc",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 203906,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/0Orikimtq4DaqGGkbofojt"
+    },
+    "href": "https://api.spotify.com/v1/tracks/0Orikimtq4DaqGGkbofojt",
+    "id": "0Orikimtq4DaqGGkbofojt",
+    "name": "That’s When Your Heartaches Begin",
+    "track_number": 22,
+    "type": "track",
+    "uri": "spotify:track:0Orikimtq4DaqGGkbofojt",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 155720,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/5HTm0qRfYcx8Z2DrTwGyc6"
+    },
+    "href": "https://api.spotify.com/v1/tracks/5HTm0qRfYcx8Z2DrTwGyc6",
+    "id": "5HTm0qRfYcx8Z2DrTwGyc6",
+    "name": "Just Because",
+    "track_number": 23,
+    "type": "track",
+    "uri": "spotify:track:5HTm0qRfYcx8Z2DrTwGyc6",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 166386,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/2Sy80TLvWNfEqkHI3XEzSF"
+    },
+    "href": "https://api.spotify.com/v1/tracks/2Sy80TLvWNfEqkHI3XEzSF",
+    "id": "2Sy80TLvWNfEqkHI3XEzSF",
+    "name": "Love Me",
+    "track_number": 24,
+    "type": "track",
+    "uri": "spotify:track:2Sy80TLvWNfEqkHI3XEzSF",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 117333,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/51RdTxRjTmNn9cmjBb0Dv9"
+    },
+    "href": "https://api.spotify.com/v1/tracks/51RdTxRjTmNn9cmjBb0Dv9",
+    "id": "51RdTxRjTmNn9cmjBb0Dv9",
+    "name": "Doncha' Think It's Time",
+    "track_number": 25,
+    "type": "track",
+    "uri": "spotify:track:51RdTxRjTmNn9cmjBb0Dv9",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 152653,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/18OJfeDykP7Fyv2FVWwisM"
+    },
+    "href": "https://api.spotify.com/v1/tracks/18OJfeDykP7Fyv2FVWwisM",
+    "id": "18OJfeDykP7Fyv2FVWwisM",
+    "name": "We’re Gonna Move",
+    "track_number": 26,
+    "type": "track",
+    "uri": "spotify:track:18OJfeDykP7Fyv2FVWwisM",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 133960,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/40oYTwlg4ao7mBhhpZRfEn"
+    },
+    "href": "https://api.spotify.com/v1/tracks/40oYTwlg4ao7mBhhpZRfEn",
+    "id": "40oYTwlg4ao7mBhhpZRfEn",
+    "restrictions": {
+     "reason": "market"
+    },
+    "name": "My Baby Left Me",
+    "track_number": 27,
+    "type": "track",
+    "uri": "spotify:track:40oYTwlg4ao7mBhhpZRfEn",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 127240,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/7LHnsjlDCMZmmzwVCOet72"
+    },
+    "href": "https://api.spotify.com/v1/tracks/7LHnsjlDCMZmmzwVCOet72",
+    "id": "7LHnsjlDCMZmmzwVCOet72",
+    "restrictions": {
+     "reason": "market"
+    },
+    "name": "Don't Ask Me Why",
+    "track_number": 28,
+    "type": "track",
+    "uri": "spotify:track:7LHnsjlDCMZmmzwVCOet72",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 125146,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/0LXRaMQgnhxCiUQRlGD6Tp"
+    },
+    "href": "https://api.spotify.com/v1/tracks/0LXRaMQgnhxCiUQRlGD6Tp",
+    "id": "0LXRaMQgnhxCiUQRlGD6Tp",
+    "name": "Young And Beautiful",
+    "track_number": 29,
+    "type": "track",
+    "uri": "spotify:track:0LXRaMQgnhxCiUQRlGD6Tp",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 123333,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/1CN3wIujhV5ROQqL8y4Pck"
+    },
+    "href": "https://api.spotify.com/v1/tracks/1CN3wIujhV5ROQqL8y4Pck",
+    "id": "1CN3wIujhV5ROQqL8y4Pck",
+    "name": "Blue Moon Of Kentucky",
+    "track_number": 30,
+    "type": "track",
+    "uri": "spotify:track:1CN3wIujhV5ROQqL8y4Pck",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 160120,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/5fN0etiT79si4mRZ2XM1AD"
+    },
+    "href": "https://api.spotify.com/v1/tracks/5fN0etiT79si4mRZ2XM1AD",
+    "id": "5fN0etiT79si4mRZ2XM1AD",
+    "restrictions": {
+     "reason": "market"
+    },
+    "name": "I’m Left, You’re Right, She’s Gone",
+    "track_number": 31,
+    "type": "track",
+    "uri": "spotify:track:5fN0etiT79si4mRZ2XM1AD",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 131253,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/0DMvu6WIOUJQHlADPOpUyz"
+    },
+    "href": "https://api.spotify.com/v1/tracks/0DMvu6WIOUJQHlADPOpUyz",
+    "id": "0DMvu6WIOUJQHlADPOpUyz",
+    "name": "Heartbreak Hotel",
+    "track_number": 32,
+    "type": "track",
+    "uri": "spotify:track:0DMvu6WIOUJQHlADPOpUyz",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 115706,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/5NmI2R5ZdjMZz6Qx0UPZfe"
+    },
+    "href": "https://api.spotify.com/v1/tracks/5NmI2R5ZdjMZz6Qx0UPZfe",
+    "id": "5NmI2R5ZdjMZz6Qx0UPZfe",
+    "name": "Hard Headed Woman",
+    "track_number": 33,
+    "type": "track",
+    "uri": "spotify:track:5NmI2R5ZdjMZz6Qx0UPZfe",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 132266,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/4wfEVsl7UdEFv2r07nkO5j"
+    },
+    "href": "https://api.spotify.com/v1/tracks/4wfEVsl7UdEFv2r07nkO5j",
+    "id": "4wfEVsl7UdEFv2r07nkO5j",
+    "name": "Lawdy Miss Clawdy",
+    "track_number": 34,
+    "type": "track",
+    "uri": "spotify:track:4wfEVsl7UdEFv2r07nkO5j",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 162506,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/3HPKfTCpDHLzz8y9w8HEcb"
+    },
+    "href": "https://api.spotify.com/v1/tracks/3HPKfTCpDHLzz8y9w8HEcb",
+    "id": "3HPKfTCpDHLzz8y9w8HEcb",
+    "name": "Blueberry Hill",
+    "track_number": 35,
+    "type": "track",
+    "uri": "spotify:track:3HPKfTCpDHLzz8y9w8HEcb",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 155813,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/5eUQJbHiz7J427WxzNmhNs"
+    },
+    "href": "https://api.spotify.com/v1/tracks/5eUQJbHiz7J427WxzNmhNs",
+    "id": "5eUQJbHiz7J427WxzNmhNs",
+    "name": "Trying To Get To You",
+    "track_number": 36,
+    "type": "track",
+    "uri": "spotify:track:5eUQJbHiz7J427WxzNmhNs",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 162640,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/22q2hRnu7NxxIE6ZSOPZ5Z"
+    },
+    "href": "https://api.spotify.com/v1/tracks/22q2hRnu7NxxIE6ZSOPZ5Z",
+    "id": "22q2hRnu7NxxIE6ZSOPZ5Z",
+    "restrictions": {
+     "reason": "market"
+    },
+    "name": "Blue Moon",
+    "track_number": 37,
+    "type": "track",
+    "uri": "spotify:track:22q2hRnu7NxxIE6ZSOPZ5Z",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 127493,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/4Ar4ZZbwF9x7J1c2fCgnHO"
+    },
+    "href": "https://api.spotify.com/v1/tracks/4Ar4ZZbwF9x7J1c2fCgnHO",
+    "id": "4Ar4ZZbwF9x7J1c2fCgnHO",
+    "name": "Don’t Leave Me Now",
+    "track_number": 38,
+    "type": "track",
+    "uri": "spotify:track:4Ar4ZZbwF9x7J1c2fCgnHO",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 138306,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/2jk3lBLtcopzeTO6JRxR4w"
+    },
+    "href": "https://api.spotify.com/v1/tracks/2jk3lBLtcopzeTO6JRxR4w",
+    "id": "2jk3lBLtcopzeTO6JRxR4w",
+    "name": "Mean Woman Blues",
+    "track_number": 39,
+    "type": "track",
+    "uri": "spotify:track:2jk3lBLtcopzeTO6JRxR4w",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 154346,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/5Q40ziB9NRRDMllSNGza23"
+    },
+    "href": "https://api.spotify.com/v1/tracks/5Q40ziB9NRRDMllSNGza23",
+    "id": "5Q40ziB9NRRDMllSNGza23",
+    "name": "Have I Told You Lately That I Love You?",
+    "track_number": 40,
+    "type": "track",
+    "uri": "spotify:track:5Q40ziB9NRRDMllSNGza23",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 111266,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/442Kd3M0mIwbNTSQE8e4zj"
+    },
+    "href": "https://api.spotify.com/v1/tracks/442Kd3M0mIwbNTSQE8e4zj",
+    "id": "442Kd3M0mIwbNTSQE8e4zj",
+    "name": "Crawfish",
+    "track_number": 41,
+    "type": "track",
+    "uri": "spotify:track:442Kd3M0mIwbNTSQE8e4zj",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 122880,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/7C0DbRyaXiEb3hwlvwRwhQ"
+    },
+    "href": "https://api.spotify.com/v1/tracks/7C0DbRyaXiEb3hwlvwRwhQ",
+    "id": "7C0DbRyaXiEb3hwlvwRwhQ",
+    "name": "Blue Suede Shoes",
+    "track_number": 42,
+    "type": "track",
+    "uri": "spotify:track:7C0DbRyaXiEb3hwlvwRwhQ",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 133360,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/4CRB9k1MEAEPfOACFF6buP"
+    },
+    "href": "https://api.spotify.com/v1/tracks/4CRB9k1MEAEPfOACFF6buP",
+    "id": "4CRB9k1MEAEPfOACFF6buP",
+    "name": "You’re A Heartbreaker",
+    "track_number": 43,
+    "type": "track",
+    "uri": "spotify:track:4CRB9k1MEAEPfOACFF6buP",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 89520,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/335wgCbO1xqtMT2ZUgd7Jd"
+    },
+    "href": "https://api.spotify.com/v1/tracks/335wgCbO1xqtMT2ZUgd7Jd",
+    "id": "335wgCbO1xqtMT2ZUgd7Jd",
+    "name": "Party",
+    "track_number": 44,
+    "type": "track",
+    "uri": "spotify:track:335wgCbO1xqtMT2ZUgd7Jd",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 151653,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/6XWvLTLRcrYxtGu3fmtzLW"
+    },
+    "href": "https://api.spotify.com/v1/tracks/6XWvLTLRcrYxtGu3fmtzLW",
+    "id": "6XWvLTLRcrYxtGu3fmtzLW",
+    "name": "I Don’t Care If The Sun Don’t Shine",
+    "track_number": 45,
+    "type": "track",
+    "uri": "spotify:track:6XWvLTLRcrYxtGu3fmtzLW",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 153266,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/09DukSh3WdD0hlqkuUQnWQ"
+    },
+    "href": "https://api.spotify.com/v1/tracks/09DukSh3WdD0hlqkuUQnWQ",
+    "id": "09DukSh3WdD0hlqkuUQnWQ",
+    "name": "Too Much",
+    "track_number": 46,
+    "type": "track",
+    "uri": "spotify:track:09DukSh3WdD0hlqkuUQnWQ",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 136733,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/6NpRzibJkgCa4k6AjTfQzt"
+    },
+    "href": "https://api.spotify.com/v1/tracks/6NpRzibJkgCa4k6AjTfQzt",
+    "id": "6NpRzibJkgCa4k6AjTfQzt",
+    "name": "Loving You",
+    "track_number": 47,
+    "type": "track",
+    "uri": "spotify:track:6NpRzibJkgCa4k6AjTfQzt",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 160880,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/42P3HCxrH3OBQudfYORdAi"
+    },
+    "href": "https://api.spotify.com/v1/tracks/42P3HCxrH3OBQudfYORdAi",
+    "id": "42P3HCxrH3OBQudfYORdAi",
+    "name": "I Need You So",
+    "track_number": 48,
+    "type": "track",
+    "uri": "spotify:track:42P3HCxrH3OBQudfYORdAi",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 126973,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/1NR3f9zkF9bX7l84Rz7NFn"
+    },
+    "href": "https://api.spotify.com/v1/tracks/1NR3f9zkF9bX7l84Rz7NFn",
+    "id": "1NR3f9zkF9bX7l84Rz7NFn",
+    "name": "Don't Be Cruel",
+    "track_number": 49,
+    "type": "track",
+    "uri": "spotify:track:1NR3f9zkF9bX7l84Rz7NFn",
+    "is_local": false
+   },
+   {
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/43ZHCT0cAZBISjO8DG9PnE"
+      },
+      "href": "https://api.spotify.com/v1/artists/43ZHCT0cAZBISjO8DG9PnE",
+      "id": "43ZHCT0cAZBISjO8DG9PnE",
+      "name": "Elvis Presley",
+      "type": "artist",
+      "uri": "spotify:artist:43ZHCT0cAZBISjO8DG9PnE"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 164360,
+    "explicit": false,
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/5KYsH279b1SkbSuZGUuXRY"
+    },
+    "href": "https://api.spotify.com/v1/tracks/5KYsH279b1SkbSuZGUuXRY",
+    "id": "5KYsH279b1SkbSuZGUuXRY",
+    "name": "I Love You Because",
+    "track_number": 50,
+    "type": "track",
+    "uri": "spotify:track:5KYsH279b1SkbSuZGUuXRY",
+    "is_local": false
+   }
+  ]
+ },
+ "external_ids": {
+  "upc": "5052122203826"
+ },
+ "label": "Play Digital"
+}

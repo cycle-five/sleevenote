@@ -11,6 +11,7 @@ import type { Config } from './config.js'
 import type { Track, Album, Playlist } from './types.js'
 import { cacheKey, withCache, type FailureCodec } from './cache.js'
 import { tracksToCache } from './fanout.js'
+import { ApiAttemptError, type SpotifyApi } from './spotify-api.js'
 import {
   ExtractionError,
   NotFoundError,
@@ -23,6 +24,8 @@ import {
 import {
   cacheHits,
   scrapeDuration,
+  apiAttempts,
+  apiDuration,
   scrapeFailures,
   extractionEmpty,
   partialListings,
@@ -46,6 +49,8 @@ export type ServerDeps = {
   store: CacheStore
   pool: Pool
   extract: ExtractFn
+  /** Absent means the API fast path is off and the browser answers everything. */
+  api?: SpotifyApi
   now?: () => number
   /** Overrides `cfg.logLevel`. Tests pass a recorder; production passes nothing. */
   logger?: FastifyBaseLogger
@@ -217,18 +222,69 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
         status: reply.statusCode,
         durationMs: Math.round(reply.elapsedTime),
         cache: reply.getHeader('X-Cache'),
+        source: reply.getHeader('X-Source'),
       },
       'request completed',
     )
   })
 
-  async function timedExtract(kind: EntityKind, id: string): Promise<Track | Album | Playlist> {
+  async function timedExtract(
+    kind: EntityKind,
+    id: string,
+    runCfg: Config = cfg,
+  ): Promise<Track | Album | Playlist> {
     const endTimer = scrapeDuration.startTimer()
     try {
-      return await deps.extract(kind, id, pool, cfg)
+      return await deps.extract(kind, id, pool, runCfg)
     } finally {
       endTimer()
     }
+  }
+
+  // The API first, the browser for whatever the API could not answer. Only the
+  // browser's share of the budget shrinks: withCache still holds its lock for
+  // the whole of cfg.produceBudgetMs, so the API attempt plus the browser must
+  // fit inside it. Only the browser may say not_found (an API 404 is just a
+  // reason to ask the browser), so nothing here ever throws on the API's word.
+  async function produceFor(
+    kind: EntityKind,
+    id: string,
+    request: FastifyRequest,
+  ): Promise<{ value: Track | Album | Playlist; source: 'api' | 'browser' }> {
+    const api = deps.api
+    if (api === undefined) return { value: await timedExtract(kind, id), source: 'browser' }
+
+    const started = Date.now()
+    const endTimer = apiDuration.startTimer()
+    let failure: ApiAttemptError
+    try {
+      const value = await api.resolve(kind, id)
+      endTimer({ outcome: 'served' })
+      apiAttempts.inc({ type: kind, outcome: 'served' })
+      return { value, source: 'api' }
+    } catch (err) {
+      // `failed` includes cooling_down, which returns instantly, so the lowest
+      // bucket is not a latency signal.
+      endTimer({ outcome: 'failed' })
+      // Anything else is a bug in the client; it must not fail a request the
+      // browser can still answer.
+      failure = err instanceof ApiAttemptError ? err : new ApiAttemptError('error', 'api client threw')
+      if (!(err instanceof ApiAttemptError)) {
+        // Name only: an unknown bug is the one throw whose message, stack and
+        // cause we cannot vouch for, and the logs are not a place for a secret.
+        request.log.warn(
+          { kind, id, errName: err instanceof Error ? err.name : typeof err },
+          'api client threw something that is not an ApiAttemptError',
+        )
+      }
+    }
+    apiAttempts.inc({ type: kind, outcome: failure.outcome })
+    request.log.info(
+      { kind, id, outcome: failure.outcome, status: failure.status },
+      'api attempt failed, falling back to the browser',
+    )
+    const left = cfg.produceBudgetMs - (Date.now() - started)
+    return { value: await timedExtract(kind, id, { ...cfg, produceBudgetMs: left }), source: 'browser' }
   }
 
   // Best effort: a listing that arrived is the answer whether or not its
@@ -293,12 +349,20 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       // A track has no listing, so `complete` never appears on one -- a
       // predicate applied to tracks would refuse every cached track forever.
       const strictListing = kind !== 'track' && !partialAllowed
+      // Set only once produce has succeeded, and applied only to a `miss`: a
+      // stale entry served after a failed produce was not produced by either
+      // source, and a hit or a waiter produced nothing at all.
+      let source: 'api' | 'browser' | undefined
       const result = await withCache({
         store,
         key: cacheKey(kind, id),
         ttlSeconds: cfg.ttl[kind],
         now: now(),
-        produce: () => timedExtract(kind, id),
+        produce: async () => {
+          const produced = await produceFor(kind, id, request)
+          source = produced.source
+          return produced.value
+        },
         produceBudgetMs: cfg.produceBudgetMs,
         failureCodec: failureCodecFor(cfg),
         acceptsCached: strictListing
@@ -311,6 +375,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
         recordFailureMetrics(result.staleError)
       }
       reply.header('X-Cache', result.hit)
+      if (result.hit === 'miss' && source !== undefined) reply.header('X-Source', source)
       cacheHits.inc({ type: kind, result: result.hit })
 
       const value = result.value as { complete?: boolean; declaredItems?: number | null; tracks?: unknown[] }
