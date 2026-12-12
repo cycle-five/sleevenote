@@ -127,7 +127,31 @@ copy-pasteable version with fuller comments:
 | `TTL_ALBUM` | `2592000` (30d) | album cache TTL, in seconds |
 | `TTL_PLAYLIST` | `14400` (4h) | playlist cache TTL — playlists genuinely change |
 | `TTL_NEGATIVE` | `600` | how long a confirmed-absent id is negative-cached |
+| `SPOTIFY_CLIENT_ID` | unset | optional; with `SPOTIFY_CLIENT_SECRET`, turns on the Web API fast path (below). Setting only one of the two is a startup error |
+| `SPOTIFY_CLIENT_SECRET` | unset | optional; see above. Never logged |
+| `SPOTIFY_API_TIMEOUT_MS` | `15000` | bounds one whole API attempt, token fetch and every page included. It plus the pool wait cap must be below `PRODUCE_BUDGET_MS`, so the browser fallback keeps room |
 | `FAILURE_RELAY_TTL` | `5` | how long a failed extraction stays visible to callers already waiting on the same id. Seconds, deliberately: this is a handoff to the cohort already blocked, not a negative cache for errors. Raising it throttles a permanently-broken entity, at the price of a fixed-and-redeployed scraper still serving the old failure until it expires |
+
+### Optional: the Web API fast path
+
+No key is required, and with none configured nothing below applies: the
+service is browser only and never calls the Web API. If you do have a Spotify
+client-credentials key, set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` and
+a cache miss tries the Web API first.
+
+- It serves tracks, albums and user playlists, in under a second where the
+  browser takes 8-15s.
+- It cannot serve Spotify-owned editorial playlists, or anything the key is
+  refused.
+- Every API failure (refused, not found, rate limited, timed out, a listing it
+  could not page to the end, an empty listing) falls back to the browser. Only
+  the browser decides a link is not found.
+- A response this request itself produced carries `X-Source: api` or
+  `X-Source: browser`. Cache hits and waiters on another request's produce
+  carry neither. The request log line has the same value as `source`.
+- `sleevenote_api_attempts_total{type,outcome}` counts attempts by outcome, and
+  `sleevenote_api_duration_seconds{outcome}` times them. The browser's scrape
+  histogram still measures the browser only.
 
 ### Items that cannot be resolved
 
@@ -187,6 +211,16 @@ SLEEVENOTE_LIVE=1 npx vitest run tests/live.smoke.test.ts
 ```
 
 CI runs the offline suite only; a schedule runs this one separately.
+
+`tests/live.api.test.ts` compares the Web API's answer with the browser's for
+one track, one album and one user playlist. It also needs a key, and skips
+without one:
+
+```bash
+SPOTIFY_CLIENT_ID=... SPOTIFY_CLIENT_SECRET=... npm run test:live:api
+```
+
+Neither CI nor the release gate runs it.
 
 ## Why
 
