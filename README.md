@@ -151,7 +151,14 @@ a cache miss tries the Web API first.
   carry neither. The request log line has the same value as `source`.
 - `sleevenote_api_attempts_total{type,outcome}` counts attempts by outcome, and
   `sleevenote_api_duration_seconds{outcome}` times them. The browser's scrape
-  histogram still measures the browser only.
+  histogram still measures the browser only. The duration histogram's `outcome`
+  label is only `served` or `failed`; the reason is in the attempts counter.
+- `cooling_down` means the API was not tried at all, because an earlier attempt
+  opened a pause and it has not run out; the request went straight to the
+  browser. A pause opens on a 429 (the Retry-After value, clamped to 1-300 s,
+  30 s if absent or unreadable), on a refused or failing token request (60 s),
+  and on a timeout, a network error or a 5xx (30 s). A 404, a 403 and an
+  unexpected response body open none.
 
 ### Items that cannot be resolved
 

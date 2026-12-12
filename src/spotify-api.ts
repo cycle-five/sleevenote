@@ -40,6 +40,8 @@ const TOKEN_URL = 'https://accounts.spotify.com/api/token'
 const API_BASE = 'https://api.spotify.com/v1'
 const TOKEN_MARGIN_MS = 60_000
 const TOKEN_COOLDOWN_MS = 60_000
+/** Pause after a timeout, a network failure or a 5xx: the API looks down, so the browser gets the traffic instead of every request waiting out a deadline first. */
+export const OUTAGE_COOLDOWN_MS = 30_000
 const DEFAULT_RETRY_AFTER_S = 30
 const MAX_PAGES_IN_FLIGHT = 4
 
@@ -75,6 +77,7 @@ export function createSpotifyApi(
       return await doFetch(url, { ...init, signal })
     } catch {
       if (signal.aborted) throw new ApiAttemptError('timeout', `${what}: deadline passed`)
+      openCooldown(OUTAGE_COOLDOWN_MS)
       throw new ApiAttemptError('error', `${what}: request failed`)
     }
   }
@@ -92,6 +95,7 @@ export function createSpotifyApi(
       what,
     )
     if (res.status !== 200) {
+      // Longer than the outage pause, and it covers a 5xx too.
       openCooldown(TOKEN_COOLDOWN_MS)
       const refused = res.status === 400 || res.status === 401 || res.status === 403
       throw new ApiAttemptError(refused ? 'forbidden' : 'error', `${what}: status ${res.status}`, res.status)
@@ -117,16 +121,24 @@ export function createSpotifyApi(
       if (token && now() < token.expiresAt - TOKEN_MARGIN_MS) return token
       // Callers share one request, so it runs on the first caller's deadline.
       // If that deadline killed it and ours is still open, ask again.
-      tokenInflight ??= requestToken(signal)
-        .then((t) => {
-          token = t
-          return t
-        })
-        .finally(() => {
-          tokenInflight = null
-        })
+      if (!tokenInflight) {
+        const mine: Promise<Token> = requestToken(signal)
+          .then((t) => {
+            token = t
+            return t
+          })
+          .finally(() => {
+            if (tokenInflight === mine) tokenInflight = null
+          })
+        tokenInflight = mine
+        // A fetch that ignores the signal never settles `mine`; without this
+        // the next call would wait on it forever instead of asking again.
+        signal.addEventListener('abort', () => {
+          if (tokenInflight === mine) tokenInflight = null
+        }, { once: true })
+      }
       try {
-        return await tokenInflight
+        return await tokenInflight!
       } catch (err) {
         if (err instanceof ApiAttemptError && err.outcome === 'timeout' && !signal.aborted) continue
         throw err
@@ -161,6 +173,7 @@ export function createSpotifyApi(
         openCooldown(retryAfterSeconds(res.headers.get('retry-after')) * 1000)
         throw new ApiAttemptError('rate_limited', `${what}: status 429`, 429)
       }
+      if (res.status >= 500) openCooldown(OUTAGE_COOLDOWN_MS)
       throw new ApiAttemptError('error', `${what}: status ${res.status}`, res.status)
     }
   }
@@ -170,11 +183,12 @@ export function createSpotifyApi(
   async function fetchRest(
     base: string,
     pageSize: number,
+    start: number,
     total: number,
     signal: AbortSignal,
   ): Promise<unknown[]> {
     const offsets: number[] = []
-    for (let o = pageSize; o < total; o += pageSize) offsets.push(o)
+    for (let o = start; o < total; o += pageSize) offsets.push(o)
     const pages: unknown[][] = new Array(offsets.length)
     let next = 0
     let failed = false
@@ -212,11 +226,15 @@ export function createSpotifyApi(
     if (Math.ceil(first.total / pageSize) > API_MAX_PAGES) {
       throw new ApiAttemptError('incomplete', `GET ${base}: ${first.total} items need more than ${API_MAX_PAGES} pages`)
     }
-    const rest = await fetchRest(kind === 'album' ? `${base}/tracks` : `${base}/items`, pageSize, first.total, signal)
+    const rest = await fetchRest(kind === 'album' ? `${base}/tracks` : `${base}/items`, pageSize, first.items.length, first.total, signal)
     const items = [...first.items, ...rest]
     const mapped =
       kind === 'album' ? albumFromApi(container, items, first.total) : playlistFromApi(container, items, first.total)
-    if (!mapped) throw new ApiAttemptError('error', `GET ${base}: unexpected shape`, 200)
+    if (!mapped || mapped.id !== id) throw new ApiAttemptError('error', `GET ${base}: unexpected shape`, 200)
+    // A listing that declares items and yields no track is the browser path's
+    // ExtractionEmptyError, which is never cached; serving it here would cache
+    // an empty 200. Hand it to the browser instead.
+    if (mapped.tracks.length === 0) throw new ApiAttemptError('empty', `GET ${base}: no usable tracks`, 200)
     if (!mapped.complete) throw new ApiAttemptError('incomplete', `GET ${base}: fewer items than declared`)
     return mapped
   }
@@ -225,7 +243,7 @@ export function createSpotifyApi(
     if (kind === 'track') {
       const path = `/tracks/${encodeURIComponent(id)}`
       const track = trackFromApi(await getJson(path, signal))
-      if (!track) throw new ApiAttemptError('error', `GET ${path}: unexpected shape`, 200)
+      if (!track || track.id !== id) throw new ApiAttemptError('error', `GET ${path}: unexpected shape`, 200)
       return track
     }
     return listing(kind, id, signal)
@@ -234,18 +252,28 @@ export function createSpotifyApi(
   return {
     async resolve(kind, id) {
       if (now() < coolUntil) throw new ApiAttemptError('cooling_down', 'cooling down after an earlier refusal')
-      const signal = AbortSignal.timeout(opts.timeoutMs)
+      // Every fetch of this call shares one controller, aborted at the
+      // deadline and on any failure, so sibling page requests stop instead of
+      // running on while the browser works.
+      const controller = new AbortController()
+      const { signal } = controller
       // A fetch that ignores the signal must not hold the call past the
       // deadline, so the work races a promise that settles when it fires.
-      let onAbort!: () => void
+      let timer!: ReturnType<typeof setTimeout>
       const deadline = new Promise<never>((_, reject) => {
-        onAbort = () => reject(new ApiAttemptError('timeout', `no answer within ${opts.timeoutMs} ms`))
-        signal.addEventListener('abort', onAbort, { once: true })
+        timer = setTimeout(() => {
+          reject(new ApiAttemptError('timeout', `no answer within ${opts.timeoutMs} ms`))
+          controller.abort()
+        }, opts.timeoutMs)
       })
       try {
         return await Promise.race([work(kind, id, signal), deadline])
+      } catch (err) {
+        if (err instanceof ApiAttemptError && err.outcome === 'timeout') openCooldown(OUTAGE_COOLDOWN_MS)
+        controller.abort()
+        throw err
       } finally {
-        signal.removeEventListener('abort', onAbort)
+        clearTimeout(timer)
         deadline.catch(() => {})
       }
     },
