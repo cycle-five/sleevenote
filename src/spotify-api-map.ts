@@ -46,7 +46,7 @@ function albumRef(v: unknown): AlbumRef | null {
   return { name, id: asString(rec['id']), image: firstImage(rec) }
 }
 
-export function trackFromApi(raw: unknown, albumFallback: AlbumRef | null = null): Track | null {
+export function trackFromApi(raw: unknown): Track | null {
   const rec = asRecord(raw)
   if (!rec) return null
   const id = asString(rec['id'])
@@ -59,7 +59,7 @@ export function trackFromApi(raw: unknown, albumFallback: AlbumRef | null = null
     type: 'track',
     name,
     artists,
-    album: albumRef(rec['album']) ?? albumFallback,
+    album: albumRef(rec['album']),
     durationMs: asNumber(rec['duration_ms']),
     url: url('track', id),
   }
@@ -99,12 +99,12 @@ export function albumFromApi(album: unknown, trackItems: unknown[], total: numbe
   const name = asString(rec['name'])
   if (!id || !name) return null
 
-  // Simplified tracks carry no `album` of their own.
-  const self = albumRef(rec)
+  // Simplified tracks carry no `album`, and stay null: an album lists its
+  // tracks that way on the browser path too, and fan-out enriches them.
   const tracks: Track[] = []
   let unresolvedItems = 0
   for (const item of trackItems) {
-    const track = trackFromApi(item, self)
+    const track = trackFromApi(item)
     if (track) tracks.push(track)
     else unresolvedItems++
   }

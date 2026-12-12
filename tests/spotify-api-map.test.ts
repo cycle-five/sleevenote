@@ -30,15 +30,7 @@ describe('spotify-api-map', () => {
     const first = embeddedPage(album, 'album')!
     expect(first.total).toBe(60)
     expect(first.items).toHaveLength(50)
-    const got = albumFromApi(album, [...first.items, ...page2.items], 60)!
-    const want = await example('album')
-    // The browser path leaves a listed album track's own `album` null; the API
-    // path fills it from the album, so compare everything but that field.
-    for (const t of got.tracks) {
-      expect(t.album).toEqual({ name: album.name, id: album.id, image: album.images[0].url })
-      t.album = null
-    }
-    expect(got).toEqual(want)
+    expect(albumFromApi(album, [...first.items, ...page2.items], 60)).toEqual(await example('album'))
   })
 
   it('maps a playlist holding a song, a podcast episode and two local files', async () => {
