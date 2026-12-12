@@ -10,7 +10,8 @@ import {
   ExtractionIncompleteError,
   ExtractionTimeoutError,
 } from '../src/extract.js'
-import { extractionEmpty, scrapeFailures } from '../src/metrics.js'
+import { extractionEmpty, scrapeFailures, scrapeDuration, apiAttempts } from '../src/metrics.js'
+import { ApiAttemptError, type ApiOutcome } from '../src/spotify-api.js'
 import { StoreError } from '../src/store.js'
 import { PoolOverloadedError, BrowserUnavailableError } from '../src/browser.js'
 
@@ -897,5 +898,187 @@ describe('shedding load and losing the browser', () => {
     const res = await app.inject({ method: 'GET', url: '/v1/track/abc' })
     expect(res.statusCode).toBe(200)
     expect(res.headers['x-cache']).toBe('stale')
+  })
+})
+
+describe('the Spotify API before the browser', () => {
+  const FAILURES: Exclude<ApiOutcome, 'served'>[] = [
+    'not_found', 'forbidden', 'rate_limited', 'cooling_down', 'timeout', 'incomplete', 'empty', 'error',
+  ]
+
+  type Line = { level: string; obj: Record<string, unknown> | undefined; msg: string | undefined }
+  function recorder() {
+    const lines: Line[] = []
+    const push = (level: string) => (obj: unknown, msg?: string): void => {
+      if (typeof obj === 'string') lines.push({ level, obj: undefined, msg: obj })
+      else lines.push({ level, obj: obj as Record<string, unknown>, msg })
+    }
+    const logger: any = {
+      lines, level: 'info', info: push('info'), error: push('error'), warn: push('warn'),
+      debug: push('debug'), trace: push('trace'), fatal: push('fatal'), silent: () => {}, child: () => logger,
+    }
+    return logger as { lines: Line[] }
+  }
+
+  function withApi(api: unknown, extract: any, opts: { store?: MemoryStore; cfg?: typeof cfg; logger?: unknown } = {}) {
+    return buildServer({
+      cfg: opts.cfg ?? cfg,
+      store: opts.store ?? new MemoryStore(),
+      pool: fakePool as any,
+      extract,
+      api: api as any,
+      logger: opts.logger as any,
+    })
+  }
+
+  const failing = (outcome: Exclude<ApiOutcome, 'served'>, status: number | null = null) => ({
+    resolve: async () => {
+      throw new ApiAttemptError(outcome, `api said ${outcome}`, status)
+    },
+  })
+
+  it('serves a track from the API without calling extract, and says so in X-Source', async () => {
+    let extracted = 0
+    const app = withApi({ resolve: async () => TRACK }, async () => { extracted++; return TRACK })
+    const res = await app.inject({ url: '/v1/track/abc' })
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['x-source']).toBe('api')
+    expect(res.headers['x-cache']).toBe('miss')
+    expect(res.json()).toMatchObject({ name: 'Hideaway' })
+    expect(extracted).toBe(0)
+  })
+
+  it.each(FAILURES)('falls back to extract when the API attempt fails: %s', async (outcome) => {
+    let extracted = 0
+    const app = withApi(failing(outcome, 500), async () => { extracted++; return TRACK })
+    const res = await app.inject({ url: '/v1/track/abc' })
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['x-source']).toBe('browser')
+    expect(extracted).toBe(1)
+  })
+
+  it("answers 404 and writes the negative cache only on the browser's word", async () => {
+    let apiCalls = 0
+    let extracted = 0
+    const api = { resolve: async () => { apiCalls++; throw new ApiAttemptError('not_found', 'api 404', 404) } }
+    const app = withApi(api, async () => { extracted++; throw new NotFoundError('gone') })
+    const first = await app.inject({ url: '/v1/track/gone1' })
+    expect(first.statusCode).toBe(404)
+    expect(extracted).toBe(1)
+    const second = await app.inject({ url: '/v1/track/gone1' })
+    expect(second.statusCode).toBe(404)
+    expect(second.headers['x-cache']).toBe('negative')
+    expect(apiCalls).toBe(1)
+    expect(extracted).toBe(1)
+  })
+
+  it('still answers from the browser when the API throws something that is not an ApiAttemptError', async () => {
+    const api = { resolve: async () => { throw new TypeError('a bug in the mapper') } }
+    const app = withApi(api, async () => TRACK)
+    const res = await app.inject({ url: '/v1/track/abc' })
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['x-source']).toBe('browser')
+  })
+
+  it('hands the browser the budget the API attempt left', async () => {
+    const budgetCfg = loadConfig({ PRODUCE_BUDGET_MS: '60000', LOG_LEVEL: 'silent' })
+    const api = {
+      resolve: async () => {
+        await new Promise((r) => setTimeout(r, 50))
+        throw new ApiAttemptError('timeout', 'slow')
+      },
+    }
+    let seen: number | undefined
+    const app = withApi(api, async (_k: string, _i: string, _p: unknown, c: typeof cfg) => { seen = c.produceBudgetMs; return TRACK }, { cfg: budgetCfg })
+    await app.inject({ url: '/v1/track/abc' })
+    expect(seen).toBeLessThan(60000)
+    expect(seen).toBeGreaterThan(60000 - 5000)
+  })
+
+  it('never calls the API when none is configured', async () => {
+    const app = server(async () => TRACK)
+    const res = await app.inject({ url: '/v1/track/abc' })
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['x-source']).toBe('browser')
+  })
+
+  it('does not call the API on a cache hit, and sends no X-Source', async () => {
+    let apiCalls = 0
+    const store = new MemoryStore()
+    const app = withApi({ resolve: async () => { apiCalls++; return TRACK } }, async () => TRACK, { store })
+    await app.inject({ url: '/v1/track/abc' })
+    const hit = await app.inject({ url: '/v1/track/abc' })
+    expect(hit.headers['x-cache']).toBe('fresh')
+    expect(hit.headers['x-source']).toBeUndefined()
+    expect(apiCalls).toBe(1)
+  })
+
+  it('claims no source when a stale entry answers after the produce failed', async () => {
+    const store = new MemoryStore()
+    let t = 1_000
+    const app = buildServer({
+      cfg, store, pool: fakePool as any, now: () => t,
+      extract: async () => { throw new ExtractionEmptyError('empty') },
+      api: failing('error') as any,
+    })
+    await store.set(cacheKey('track', 'old'), JSON.stringify({ value: TRACK, storedAt: 0 }), 100_000_000)
+    t = 1_000_000_000
+    const res = await app.inject({ url: '/v1/track/old' })
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['x-cache']).toBe('stale')
+    expect(res.headers['x-source']).toBeUndefined()
+  })
+
+  it('counts each attempt by type and outcome', async () => {
+    const served0 = await counterValue(apiAttempts, { type: 'track', outcome: 'served' })
+    const forbidden0 = await counterValue(apiAttempts, { type: 'album', outcome: 'forbidden' })
+    await withApi({ resolve: async () => TRACK }, async () => TRACK).inject({ url: '/v1/track/abc' })
+    await withApi(failing('forbidden', 403), async () => albumWithTwoTracks()).inject({ url: '/v1/album/al1' })
+    expect(await counterValue(apiAttempts, { type: 'track', outcome: 'served' })).toBe(served0 + 1)
+    expect(await counterValue(apiAttempts, { type: 'album', outcome: 'forbidden' })).toBe(forbidden0 + 1)
+  })
+
+  it('leaves the scrape histogram alone when the API serves', async () => {
+    const count = async () => {
+      const m = await (scrapeDuration as any).get()
+      return m.values.find((v: any) => v.metricName === 'sleevenote_scrape_duration_seconds_count')?.value ?? 0
+    }
+    const before = await count()
+    await withApi({ resolve: async () => TRACK }, async () => TRACK).inject({ url: '/v1/track/abc' })
+    expect(await count()).toBe(before)
+  })
+
+  it("fans an API-served playlist's tracks out into the track cache", async () => {
+    let apiCalls = 0
+    let extracted = 0
+    const app = withApi(
+      { resolve: async () => { apiCalls++; return fullPlaylist() } },
+      async () => { extracted++; return TRACK },
+    )
+    await app.inject({ url: '/v1/playlist/abc' })
+    await settle()
+    const res = await app.inject({ url: '/v1/track/t7' })
+    expect(res.headers['x-cache']).toBe('fresh')
+    expect(apiCalls).toBe(1)
+    expect(extracted).toBe(0)
+  })
+
+  it('logs the fallback reason, and the source on the request line', async () => {
+    const log = recorder()
+    const app = withApi(failing('forbidden', 403), async () => TRACK, { logger: log })
+    await app.inject({ url: '/v1/track/abc' })
+    const fb = log.lines.filter((l) => l.msg === 'api attempt failed, falling back to the browser')
+    expect(fb).toHaveLength(1)
+    expect(fb[0]!.level).toBe('info')
+    expect(fb[0]!.obj).toMatchObject({ kind: 'track', id: 'abc', outcome: 'forbidden', status: 403 })
+    const done = log.lines.filter((l) => l.msg === 'request completed')
+    expect(done[0]!.obj).toMatchObject({ source: 'browser' })
+  })
+
+  it('a strict caller still gets 502 for a browser partial after an API fallback', async () => {
+    const app = withApi(failing('incomplete'), async () => shortPlaylist())
+    const res = await app.inject({ url: '/v1/playlist/abc' })
+    expect(res.statusCode).toBe(502)
+    expect(res.json()).toMatchObject({ error: 'extraction_incomplete' })
   })
 })
