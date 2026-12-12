@@ -263,12 +263,19 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       apiAttempts.inc({ type: kind, outcome: 'served' })
       return { value, source: 'api' }
     } catch (err) {
+      // `failed` includes cooling_down, which returns instantly, so the lowest
+      // bucket is not a latency signal.
       endTimer({ outcome: 'failed' })
       // Anything else is a bug in the client; it must not fail a request the
       // browser can still answer.
       failure = err instanceof ApiAttemptError ? err : new ApiAttemptError('error', 'api client threw')
       if (!(err instanceof ApiAttemptError)) {
-        request.log.warn({ kind, id, err }, 'api client threw something that is not an ApiAttemptError')
+        // Name only: an unknown bug is the one throw whose message, stack and
+        // cause we cannot vouch for, and the logs are not a place for a secret.
+        request.log.warn(
+          { kind, id, errName: err instanceof Error ? err.name : typeof err },
+          'api client threw something that is not an ApiAttemptError',
+        )
       }
     }
     apiAttempts.inc({ type: kind, outcome: failure.outcome })

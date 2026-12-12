@@ -973,11 +973,19 @@ describe('the Spotify API before the browser', () => {
   })
 
   it('still answers from the browser when the API throws something that is not an ApiAttemptError', async () => {
-    const api = { resolve: async () => { throw new TypeError('a bug in the mapper') } }
-    const app = withApi(api, async () => TRACK)
+    const marker = 'MARKER-secret-token-xyz'
+    const log = recorder()
+    const api = { resolve: async () => { throw new TypeError(marker) } }
+    const app = withApi(api, async () => TRACK, { logger: log })
     const res = await app.inject({ url: '/v1/track/abc' })
     expect(res.statusCode).toBe(200)
     expect(res.headers['x-source']).toBe('browser')
+    const warn = log.lines.filter((l) => l.level === 'warn')
+    expect(warn).toHaveLength(1)
+    expect(warn[0]!.obj).toMatchObject({ kind: 'track', id: 'abc', errName: 'TypeError' })
+    expect(JSON.stringify(log.lines)).not.toContain(marker)
+    const fb = log.lines.filter((l) => l.msg === 'api attempt failed, falling back to the browser')
+    expect(fb[0]!.obj).toMatchObject({ outcome: 'error' })
   })
 
   it('hands the browser the budget the API attempt left', async () => {
