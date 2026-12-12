@@ -61,7 +61,7 @@ returns another user's playlist today, and that may be tightened.
 **Configuration.** `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`, both
 optional. Both set: the fast path is on. Neither set: off. Exactly one set:
 `loadConfig` throws, because a half-configured key is an operator mistake
-that should not look like "off". `SPOTIFY_API_TIMEOUT_MS` (default 10 000)
+that should not look like "off". `SPOTIFY_API_TIMEOUT_MS` (default 15 000)
 bounds one whole API attempt, token fetch and every page included.
 
 **Module.** A new `src/spotify-api.ts` holding a client built from the config
@@ -85,6 +85,8 @@ and an injectable `fetch`:
 - `declaredItems` is the API's `total`; `complete` is
   `tracks.length + unresolvedItems === total`, the same rule normalize.ts
   applies. If that is false, or a page fails, the attempt fails.
+- An empty listing (total 0) falls back, so the browser keeps owning what
+  an empty listing means.
 - A page cap, like the browser path's `MAX_PAGES`, bounds a listing. A
   listing longer than the cap falls back.
 - A 429 opens a cool-down for `Retry-After` seconds (bounded), during which
@@ -103,7 +105,7 @@ only.
 
 **Visibility.** A counter `sleevenote_api_attempts_total{type, outcome}`
 with a small closed set of outcomes (served, not_found, forbidden,
-rate_limited, cooling_down, timeout, incomplete, error), and a duration
+rate_limited, cooling_down, timeout, incomplete, empty, error), and a duration
 histogram for API attempts. The request log line gains the source that
 produced a miss.
 
