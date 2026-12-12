@@ -52,3 +52,34 @@ describe('loadConfig: the browser manager', () => {
     expect(() => loadConfig({ PRODUCE_BUDGET_MS: '5000', POOL_WAIT_CAP_MS: '5000' })).toThrow(/POOL_WAIT_CAP_MS/)
   })
 })
+
+describe('loadConfig: the Spotify API fast path', () => {
+  it('leaves the API fast path off when no key is set', () => {
+    expect(loadConfig({}).spotifyApi).toBeNull()
+  })
+  it('turns the API fast path on when both halves of the key are set', () => {
+    expect(loadConfig({ SPOTIFY_CLIENT_ID: 'id', SPOTIFY_CLIENT_SECRET: 'sec' }).spotifyApi)
+      .toEqual({ clientId: 'id', clientSecret: 'sec', timeoutMs: 15_000 })
+  })
+  it('refuses half a key rather than reading it as off', () => {
+    expect(() => loadConfig({ SPOTIFY_CLIENT_ID: 'id' })).toThrow(/SPOTIFY_CLIENT_SECRET/)
+    expect(() => loadConfig({ SPOTIFY_CLIENT_SECRET: 'sec' })).toThrow(/SPOTIFY_CLIENT_ID/)
+  })
+  it('never puts the secret in the message about half a key', () => {
+    expect(() => loadConfig({ SPOTIFY_CLIENT_SECRET: 'hunter2-secret' })).not.toThrow(/hunter2-secret/)
+  })
+  // A compose file passes `${VAR:-}` through as ''.
+  it('treats an empty string as unset', () => {
+    expect(loadConfig({ SPOTIFY_CLIENT_ID: '', SPOTIFY_CLIENT_SECRET: '' }).spotifyApi).toBeNull()
+  })
+  it('reads SPOTIFY_API_TIMEOUT_MS', () => {
+    const cfg = loadConfig({ SPOTIFY_CLIENT_ID: 'id', SPOTIFY_CLIENT_SECRET: 'sec', SPOTIFY_API_TIMEOUT_MS: '4000' })
+    expect(cfg.spotifyApi?.timeoutMs).toBe(4000)
+  })
+  it('refuses an API timeout that leaves the browser no room in the budget', () => {
+    expect(() => loadConfig({
+      SPOTIFY_CLIENT_ID: 'id', SPOTIFY_CLIENT_SECRET: 'sec',
+      SPOTIFY_API_TIMEOUT_MS: '140000', PRODUCE_BUDGET_MS: '150000',
+    })).toThrow(/SPOTIFY_API_TIMEOUT_MS/)
+  })
+})

@@ -17,6 +17,8 @@ export type Config = {
   browserCloseTimeoutMs: number
   browserMaxRelaunchFailures: number
   poolWaitCapMs: number
+  // null means the Spotify Web API fast path is off and the browser does everything.
+  spotifyApi: { clientId: string; clientSecret: string; timeoutMs: number } | null
 }
 
 function num(raw: string | undefined, fallback: number): number {
@@ -53,6 +55,16 @@ export const DEFAULT_POOL_WAIT_CAP_MS = 20_000
 // imported to keep config.ts free of a dependency on the cache module.
 export const DEFAULT_FAILURE_TTL_SECONDS = 5
 
+// Bounds the whole API attempt (token + entity fetches). The browser gets what
+// is left of produceBudgetMs afterwards, so this is a cost paid before the
+// fallback, not a share of it.
+export const DEFAULT_SPOTIFY_API_TIMEOUT_MS = 15_000
+
+// A compose file passes `${VAR:-}` through as '', which must read as unset.
+function setOrUndefined(raw: string | undefined): string | undefined {
+  return raw === undefined || raw === '' ? undefined : raw
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
   const produceBudgetMs = num(env.PRODUCE_BUDGET_MS, DEFAULT_PRODUCE_BUDGET_MS)
   // Left unset, the cap follows the budget, so shortening the budget never
@@ -66,6 +78,30 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     throw new Error(
       `POOL_WAIT_CAP_MS (${poolWaitCapMs}) must be below PRODUCE_BUDGET_MS (${produceBudgetMs}): a cap at or above the budget can never fire`,
     )
+  }
+
+  const clientId = setOrUndefined(env.SPOTIFY_CLIENT_ID)
+  const clientSecret = setOrUndefined(env.SPOTIFY_CLIENT_SECRET)
+  // Half a key is a typo, not an intent to turn the fast path off; reading it
+  // as off would hide the mistake until someone wondered why it never ran.
+  // Messages name the variables only, never a value.
+  if (clientId !== undefined && clientSecret === undefined) {
+    throw new Error('SPOTIFY_CLIENT_ID is set but SPOTIFY_CLIENT_SECRET is not: set both or neither')
+  }
+  if (clientSecret !== undefined && clientId === undefined) {
+    throw new Error('SPOTIFY_CLIENT_SECRET is set but SPOTIFY_CLIENT_ID is not: set both or neither')
+  }
+  let spotifyApi: Config['spotifyApi'] = null
+  if (clientId !== undefined && clientSecret !== undefined) {
+    const timeoutMs = num(setOrUndefined(env.SPOTIFY_API_TIMEOUT_MS), DEFAULT_SPOTIFY_API_TIMEOUT_MS)
+    // The browser is handed produceBudgetMs minus what the API attempt used,
+    // and extract needs more than the pool wait cap to do anything at all.
+    if (timeoutMs + poolWaitCapMs >= produceBudgetMs) {
+      throw new Error(
+        `SPOTIFY_API_TIMEOUT_MS (${timeoutMs}) plus the pool wait cap (${poolWaitCapMs}) must be below PRODUCE_BUDGET_MS (${produceBudgetMs}): the browser fallback would have no room`,
+      )
+    }
+    spotifyApi = { clientId, clientSecret, timeoutMs }
   }
 
   return {
@@ -110,5 +146,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     browserCloseTimeoutMs: num(env.BROWSER_CLOSE_TIMEOUT_MS, 10_000),
     browserMaxRelaunchFailures: num(env.BROWSER_MAX_RELAUNCH_FAILURES, 5),
     poolWaitCapMs,
+    spotifyApi,
   }
 }
