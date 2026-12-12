@@ -106,7 +106,7 @@ Rules the tests pin:
 - `url` is built, never read from `external_urls`: `https://open.spotify.com/track/{id}`, `/album/{id}`, `/playlist/{id}`, `/episode/{id}`.
 - `artists` → `{ name, id }` (id `null` when absent). A track with no name or no named artist is `null` (same rule as `normalizeTrack`).
 - A track's `album` → `{ name, id, image }` with `image` = `images[0].url` or `null`; `album` is `null` when the track carries none.
-- `albumFromApi`: simplified tracks carry no `album`, so each gets `{ name, id, image }` from the album itself. `declaredItems = total`; an item that fails `trackFromApi` counts in `unresolvedItems`; `complete = tracks.length + unresolvedItems === total`.
+- `albumFromApi`: every track carries `album: null`, exactly as the browser path's album listing does (fan-out enriches on caching). `declaredItems = total`; an item that fails `trackFromApi` counts in `unresolvedItems`; `complete = tracks.length + unresolvedItems === total`.
 - `playlistFromApi`: each entry's payload is `entry.item`, falling back to `entry.track`. `owner` = `owner.display_name` or `null`; `image` = `images[0].url` or `null`.
   - `entry.is_local === true`, a null payload, or a payload with no `id` → `unresolvedItems`.
   - payload `type === 'episode'` → a `Track` with `url` `/episode/{id}`, and the show as both sole artist and album. In this API's episode payload the show is in `album` (`album.type === 'show'`): name = `album.name`, id = `album.id`, image = `album.images[0].url`. **Do not read the show's name from `artists[0].name`: the API returns it `null` there** (see the fixture). No show name → unresolved.

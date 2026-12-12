@@ -73,8 +73,8 @@ and an injectable `fetch`:
   discards the token and retries the call once.
 - Track: `GET /v1/tracks/{id}`.
 - Album: `GET /v1/albums/{id}`, then `/albums/{id}/tracks?limit=50&offset=…`
-  until `total` is reached. Album tracks are simplified objects, so each
-  track's `album` is filled from the album itself.
+  until `total` is reached. Each track in the listing carries `album: null`, as
+  the browser path's album listing does; fan-out fills it in when caching.
 - Playlist: `GET /v1/playlists/{id}` for name, owner and image, then
   `/playlists/{id}/items?limit=…&offset=…` until `total` is reached. Each
   entry's payload is under `item` (the measured shape; `track` is accepted
