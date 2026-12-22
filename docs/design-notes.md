@@ -719,3 +719,59 @@ handed `PRODUCE_BUDGET_MS` minus the time already spent, which keeps the lock's
 TTL a true bound on the whole produce. That is why `loadConfig` rejects a
 `SPOTIFY_API_TIMEOUT_MS` that, with the pool wait cap, leaves the browser no
 room.
+
+## The direct path
+
+Added in 0.8.0. The browser was always a wrapper that establishes a session
+and provokes pathfinder queries (see "Partial listings are a policy choice");
+the direct path establishes the session and issues the queries itself, over an
+HTTP client that looks like a browser on the wire.
+
+### Why this is not the 2026-08-27 verdict reversed
+
+The original design found the entity page (`open.spotify.com/track/...`) to be
+a client-rendered shell with no data and no bootstrapped token, and that is
+still true. The direct path does not read that page. It reads the *embed* page
+(`open.spotify.com/embed/...`), which is server-rendered and carries
+`props.pageProps.state.settings.session.accessToken` -- an anonymous web-player
+token -- in its `__NEXT_DATA__`. That token is all pathfinder asks for. The
+2026-09-08 spec deferred "direct HTTP with harvested credentials" because the
+web player's own token flow goes through a TOTP check; the embed page's does
+not.
+
+### Why wreq
+
+Spotify, like most large sites, scores clients on their TLS ClientHello and
+HTTP/2 settings, not only on headers. Node's own fetch (undici) has a
+fingerprint no browser has. wreq replays a named browser's exact handshake and
+frame settings, so the request is indistinguishable at that layer from the
+Chromium the browser path drives. The Python binding (wreq-python) is the
+same engine; this service is TypeScript, so it uses the Node binding.
+
+### The direct path's hashes are learned, not owned
+
+Pathfinder queries are persisted: the client sends an operation name and the
+sha256 of the query text, and Spotify rotates those when it redeploys the web
+player. Owning a table of hashes is the maintenance burden the 2026-09-08 spec
+declined. So the table in `src/pathfinder-ops.ts` is only a seed: every
+pathfinder request the browser's page issues passes through
+`notePathfinderRequest`, and a hash seen there replaces the seed for the rest
+of the process. A rotation costs one `stale_hash` attempt, after which the
+browser answers, and its page load teaches the new hash. A hash known stale is
+not retried until a different one is learned, so a rotation costs one wasted
+request, not one per lookup.
+
+This works only while the web player still names its operations `getTrack`,
+`getAlbum` and `fetchPlaylist`. If it renames them, the direct path keeps
+answering `stale_hash` and the browser serves everything, exactly as before
+0.8.0; the operation names in `OPERATIONS` are then the one-line fix.
+
+### The direct path is held to the browser's verdicts
+
+It feeds its responses to the same normalizers as the browser's capture, and
+it never serves anything the browser would have refused to call whole: a
+listing that declares nothing, yields no tracks, or comes back short is handed
+to the browser (`empty`, `incomplete`), and so is anything Spotify calls not
+found. A window that fails fails the attempt rather than serving a short
+listing. The token comes from the embed page of whichever entity first needs
+one, so there is no bootstrap id that can itself disappear.

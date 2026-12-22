@@ -130,6 +130,10 @@ copy-pasteable version with fuller comments:
 | `SPOTIFY_CLIENT_ID` | unset | optional; with `SPOTIFY_CLIENT_SECRET`, turns on the Web API fast path (below). Setting only one of the two is a startup error |
 | `SPOTIFY_CLIENT_SECRET` | unset | optional; see above. Never logged |
 | `SPOTIFY_API_TIMEOUT_MS` | `15000` | bounds one whole API attempt, token fetch and every page included. It plus the pool wait cap must be below `PRODUCE_BUDGET_MS`, so the browser fallback keeps room |
+| `DIRECT_FETCH` | `on` | the direct (no-browser) path below. `off` makes the service browser only |
+| `DIRECT_TIMEOUT_MS` | `10000`, shrunk to fit a short budget | bounds one whole direct attempt. With the API timeout and the pool wait cap it must stay below `PRODUCE_BUDGET_MS` |
+| `DIRECT_BROWSER_PROFILE` | `chrome_142` | the wreq-js profile whose TLS/HTTP2 fingerprint and headers the direct path presents |
+| `DIRECT_HASH_GET_TRACK`, `DIRECT_HASH_GET_ALBUM`, `DIRECT_HASH_FETCH_PLAYLIST` | unset | pin a persisted-query hash; a hash the browser has seen this process still wins |
 | `FAILURE_RELAY_TTL` | `5` | how long a failed extraction stays visible to callers already waiting on the same id. Seconds, deliberately: this is a handoff to the cohort already blocked, not a negative cache for errors. Raising it throttles a permanently-broken entity, at the price of a fixed-and-redeployed scraper still serving the old failure until it expires |
 
 ### Optional: the Web API fast path
@@ -162,6 +166,37 @@ a cache miss tries the Web API first.
 - A Spotify-owned editorial playlist counts as `error`, not `not_found`: its
   metadata loads with no items object, so the attempt fails on the shape of a
   200 and the browser resolves it. A steady `error` count on playlists is that.
+
+### The direct path (no browser)
+
+On by default, and needs no key. A cache miss asks for the entity the way the
+web player does, without a browser: an anonymous token off Spotify's embed
+page, then the same pathfinder GraphQL queries the page itself issues, through
+[wreq-js](https://github.com/sqdshguy/wreq-js) -- the Node binding of the Rust
+`wreq` client, which presents a real browser's TLS and HTTP/2 fingerprint. The
+responses go through the same normalizers as the browser's capture, so the
+answer is the same Track, Album or Playlist.
+
+- Order on a miss: the Web API (if a key is set), then the direct path, then
+  the browser. Any direct failure falls back to the browser; only the browser
+  decides a link is not found, empty or short.
+- `X-Source: direct` and `source: "direct"` mark what it served.
+  `sleevenote_direct_attempts_total{type,outcome}` and
+  `sleevenote_direct_duration_seconds{outcome}` count and time it, as the API
+  path's metrics do.
+- `stale_hash` means Spotify rotated a persisted query. Every page the browser
+  loads teaches the service the web player's current hashes, so the next
+  attempt after a browser fallback uses them; `DIRECT_HASH_*` pins one by hand.
+- `blocked` means the embed page came back without the data (a challenge or
+  consent page, or a 403): the fingerprint or the address is being turned
+  away. It pauses the path for five minutes. Try another
+  `DIRECT_BROWSER_PROFILE`, or `DIRECT_FETCH=off`.
+- wreq-js is an optional dependency with prebuilt native bindings for
+  Linux, macOS and Windows on x64 and arm64. Where it is missing the service
+  starts browser only and says so in its startup log.
+- `npm run probe:direct` resolves the capture corpus' ids live and prints what
+  served and how long it took; `PROBE_BROWSER=1` times the browser too and
+  diffs the two. `npm run test:live:direct` is the same parity check as a test.
 
 ### Items that cannot be resolved
 

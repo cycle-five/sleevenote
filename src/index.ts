@@ -4,6 +4,7 @@ import { createPool, type PoolOptions } from './browser.js'
 import { extract } from './extract.js'
 import { buildServer } from './server.js'
 import { createSpotifyApi } from './spotify-api.js'
+import { createDirect, loadWreqFetch, type DirectClient } from './direct.js'
 import { buildInfo, browserLaunches, browserLaunchFailures } from './metrics.js'
 import { readVersion } from './version.js'
 
@@ -57,7 +58,21 @@ async function main(): Promise<void> {
   const store = new RedisStore(cfg.redisUrl)
   const pool = await createPool(cfg, poolOptionsFor((code) => process.exit(code)))
   const api = cfg.spotifyApi === null ? undefined : createSpotifyApi(cfg.spotifyApi)
-  const app = buildServer({ cfg, store, pool, extract, api })
+  // The direct path needs wreq-js's native binding. It is an optional
+  // dependency, so a platform without one starts browser-only rather than not
+  // at all -- and says so.
+  let direct: DirectClient | undefined
+  let directNote = 'direct path off: DIRECT_FETCH=off'
+  if (cfg.direct !== null) {
+    const http = await loadWreqFetch(cfg.direct.browserProfile)
+    if (http === null) {
+      directNote = 'direct path off: wreq-js or its native binding is not installed'
+    } else {
+      direct = createDirect(cfg.direct, { fetch: http })
+      directNote = `direct path on: tried before the browser, as ${cfg.direct.browserProfile}`
+    }
+  }
+  const app = buildServer({ cfg, store, pool, extract, api, direct })
 
   await app.listen({ port: cfg.port, host: '0.0.0.0' })
   app.log.info(`sleevenote ${version} listening on :${cfg.port}`)
@@ -67,6 +82,7 @@ async function main(): Promise<void> {
       ? 'Spotify API fast path off: no client id configured, the browser answers everything'
       : 'Spotify API fast path on: the API is tried before the browser',
   )
+  app.log.info(directNote)
 
   let shuttingDown = false
   async function shutdown(signal: string): Promise<void> {

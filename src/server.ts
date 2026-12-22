@@ -12,6 +12,7 @@ import type { Track, Album, Playlist } from './types.js'
 import { cacheKey, withCache, type FailureCodec } from './cache.js'
 import { tracksToCache } from './fanout.js'
 import { ApiAttemptError, type SpotifyApi } from './spotify-api.js'
+import { DirectAttemptError, type DirectClient } from './direct.js'
 import {
   ExtractionError,
   NotFoundError,
@@ -26,6 +27,8 @@ import {
   scrapeDuration,
   apiAttempts,
   apiDuration,
+  directAttempts,
+  directDuration,
   scrapeFailures,
   extractionEmpty,
   partialListings,
@@ -51,6 +54,8 @@ export type ServerDeps = {
   extract: ExtractFn
   /** Absent means the API fast path is off and the browser answers everything. */
   api?: SpotifyApi
+  /** Absent means the direct (no-browser) path is off. */
+  direct?: DirectClient
   now?: () => number
   /** Overrides `cfg.logLevel`. Tests pass a recorder; production passes nothing. */
   logger?: FastifyBaseLogger
@@ -241,48 +246,82 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     }
   }
 
-  // The API first, the browser for whatever the API could not answer. Only the
-  // browser's share of the budget shrinks: withCache still holds its lock for
-  // the whole of cfg.produceBudgetMs, so the API attempt plus the browser must
-  // fit inside it. Only the browser may say not_found (an API 404 is just a
-  // reason to ask the browser), so nothing here ever throws on the API's word.
+  // The fast paths in order -- the API, then the direct path -- and the
+  // browser for whatever neither could answer. Only the browser's share of the
+  // budget shrinks: withCache still holds its lock for the whole of
+  // cfg.produceBudgetMs, so the fast attempts plus the browser must fit inside
+  // it. Only the browser may say not_found (a fast path's 404 is just a reason
+  // to ask the browser), so nothing here ever throws on a fast path's word.
+  type Source = 'api' | 'direct' | 'browser'
+  type FastPath = {
+    source: Exclude<Source, 'browser'>
+    resolve: (kind: EntityKind, id: string) => Promise<Track | Album | Playlist>
+    attempts: typeof apiAttempts
+    duration: typeof apiDuration
+    // Which error class carries an outcome; anything else is a bug in the client.
+    outcomeOf: (err: unknown) => { outcome: string; status: number | null } | null
+  }
+  const fastPaths: FastPath[] = []
+  if (deps.api !== undefined) {
+    const api = deps.api
+    fastPaths.push({
+      source: 'api',
+      resolve: (kind, id) => api.resolve(kind, id),
+      attempts: apiAttempts,
+      duration: apiDuration,
+      outcomeOf: (err) => (err instanceof ApiAttemptError ? err : null),
+    })
+  }
+  if (deps.direct !== undefined) {
+    const direct = deps.direct
+    fastPaths.push({
+      source: 'direct',
+      resolve: (kind, id) => direct.resolve(kind, id),
+      attempts: directAttempts,
+      duration: directDuration,
+      outcomeOf: (err) => (err instanceof DirectAttemptError ? err : null),
+    })
+  }
+
   async function produceFor(
     kind: EntityKind,
     id: string,
     request: FastifyRequest,
-  ): Promise<{ value: Track | Album | Playlist; source: 'api' | 'browser' }> {
-    const api = deps.api
-    if (api === undefined) return { value: await timedExtract(kind, id), source: 'browser' }
+  ): Promise<{ value: Track | Album | Playlist; source: Source }> {
+    if (fastPaths.length === 0) return { value: await timedExtract(kind, id), source: 'browser' }
 
     const started = Date.now()
-    const endTimer = apiDuration.startTimer()
-    let failure: ApiAttemptError
-    try {
-      const value = await api.resolve(kind, id)
-      endTimer({ outcome: 'served' })
-      apiAttempts.inc({ type: kind, outcome: 'served' })
-      return { value, source: 'api' }
-    } catch (err) {
-      // `failed` includes cooling_down, which returns instantly, so the lowest
-      // bucket is not a latency signal.
-      endTimer({ outcome: 'failed' })
-      // Anything else is a bug in the client; it must not fail a request the
-      // browser can still answer.
-      failure = err instanceof ApiAttemptError ? err : new ApiAttemptError('error', 'api client threw')
-      if (!(err instanceof ApiAttemptError)) {
-        // Name only: an unknown bug is the one throw whose message, stack and
-        // cause we cannot vouch for, and the logs are not a place for a secret.
-        request.log.warn(
-          { kind, id, errName: err instanceof Error ? err.name : typeof err },
-          'api client threw something that is not an ApiAttemptError',
-        )
+    for (const path of fastPaths) {
+      const endTimer = path.duration.startTimer()
+      let failure: { outcome: string; status: number | null }
+      try {
+        const value = await path.resolve(kind, id)
+        endTimer({ outcome: 'served' })
+        path.attempts.inc({ type: kind, outcome: 'served' })
+        return { value, source: path.source }
+      } catch (err) {
+        // `failed` includes cooling_down, which returns instantly, so the
+        // lowest bucket is not a latency signal.
+        endTimer({ outcome: 'failed' })
+        // Anything else is a bug in the client; it must not fail a request the
+        // browser can still answer.
+        const known = path.outcomeOf(err)
+        failure = known ?? { outcome: 'error', status: null }
+        if (known === null) {
+          // Name only: an unknown bug is the one throw whose message, stack and
+          // cause we cannot vouch for, and the logs are not a place for a secret.
+          request.log.warn(
+            { kind, id, errName: err instanceof Error ? err.name : typeof err },
+            `${path.source} client threw something that is not its attempt error`,
+          )
+        }
       }
+      path.attempts.inc({ type: kind, outcome: failure.outcome })
+      request.log.info(
+        { kind, id, outcome: failure.outcome, status: failure.status },
+        `${path.source} attempt failed, falling back to the ${path === fastPaths[fastPaths.length - 1] ? 'browser' : 'next fast path'}`,
+      )
     }
-    apiAttempts.inc({ type: kind, outcome: failure.outcome })
-    request.log.info(
-      { kind, id, outcome: failure.outcome, status: failure.status },
-      'api attempt failed, falling back to the browser',
-    )
     const left = cfg.produceBudgetMs - (Date.now() - started)
     return { value: await timedExtract(kind, id, { ...cfg, produceBudgetMs: left }), source: 'browser' }
   }
@@ -352,7 +391,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       // Set only once produce has succeeded, and applied only to a `miss`: a
       // stale entry served after a failed produce was not produced by either
       // source, and a hit or a waiter produced nothing at all.
-      let source: 'api' | 'browser' | undefined
+      let source: 'api' | 'direct' | 'browser' | undefined
       const result = await withCache({
         store,
         key: cacheKey(kind, id),

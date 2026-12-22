@@ -40,6 +40,22 @@ export const apiDuration = new Histogram({
   registers: [registry],
 })
 
+// The direct path, counted the same way as the API path.
+export const directAttempts = new Counter({
+  name: 'sleevenote_direct_attempts_total',
+  help: 'Direct (no-browser) attempts, by entity type and outcome.',
+  labelNames: ['type', 'outcome'] as const,
+  registers: [registry],
+})
+
+export const directDuration = new Histogram({
+  name: 'sleevenote_direct_duration_seconds',
+  help: 'Wall-clock time of one direct attempt, by whether it served.',
+  labelNames: ['outcome'] as const,
+  buckets: [0.1, 0.25, 0.5, 1, 2.5, 5, 10],
+  registers: [registry],
+})
+
 // `reason` lets a dashboard tell a Spotify redesign from a network blip
 // without grepping logs.
 export const scrapeFailures = new Counter({

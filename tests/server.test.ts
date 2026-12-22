@@ -10,7 +10,8 @@ import {
   ExtractionIncompleteError,
   ExtractionTimeoutError,
 } from '../src/extract.js'
-import { extractionEmpty, scrapeFailures, scrapeDuration, apiAttempts } from '../src/metrics.js'
+import { extractionEmpty, scrapeFailures, scrapeDuration, apiAttempts, directAttempts } from '../src/metrics.js'
+import { DirectAttemptError, type DirectOutcome } from '../src/direct.js'
 import { ApiAttemptError, type ApiOutcome } from '../src/spotify-api.js'
 import { StoreError } from '../src/store.js'
 import { PoolOverloadedError, BrowserUnavailableError } from '../src/browser.js'
@@ -1088,5 +1089,77 @@ describe('the Spotify API before the browser', () => {
     const res = await app.inject({ url: '/v1/playlist/abc' })
     expect(res.statusCode).toBe(502)
     expect(res.json()).toMatchObject({ error: 'extraction_incomplete' })
+  })
+})
+
+describe('the direct path before the browser', () => {
+  const FAILURES: Exclude<DirectOutcome, 'served'>[] = [
+    'not_found', 'forbidden', 'rate_limited', 'cooling_down', 'timeout', 'incomplete', 'empty', 'stale_hash', 'blocked', 'error',
+  ]
+  const failingDirect = (outcome: Exclude<DirectOutcome, 'served'>) => ({
+    resolve: async () => {
+      throw new DirectAttemptError(outcome, `direct said ${outcome}`)
+    },
+  })
+  function withPaths(paths: { api?: unknown; direct?: unknown }, extract: any) {
+    return buildServer({
+      cfg,
+      store: new MemoryStore(),
+      pool: fakePool as any,
+      extract,
+      api: paths.api as any,
+      direct: paths.direct as any,
+    })
+  }
+
+  it('serves from the direct path without calling extract, and says so in X-Source', async () => {
+    let extracted = 0
+    const served0 = await counterValue(directAttempts, { type: 'track', outcome: 'served' })
+    const app = withPaths({ direct: { resolve: async () => TRACK } }, async () => { extracted++; return TRACK })
+    const res = await app.inject({ url: '/v1/track/abc' })
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['x-source']).toBe('direct')
+    expect(extracted).toBe(0)
+    expect(await counterValue(directAttempts, { type: 'track', outcome: 'served' })).toBe(served0 + 1)
+  })
+
+  it.each(FAILURES)('falls back to extract when the direct attempt fails: %s', async (outcome) => {
+    let extracted = 0
+    const before = await counterValue(directAttempts, { type: 'track', outcome })
+    const app = withPaths({ direct: failingDirect(outcome) }, async () => { extracted++; return TRACK })
+    const res = await app.inject({ url: '/v1/track/abc' })
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['x-source']).toBe('browser')
+    expect(extracted).toBe(1)
+    expect(await counterValue(directAttempts, { type: 'track', outcome })).toBe(before + 1)
+  })
+
+  it('tries the API first, then the direct path, then the browser', async () => {
+    const order: string[] = []
+    const app = withPaths(
+      {
+        api: { resolve: async () => { order.push('api'); throw new ApiAttemptError('forbidden', 'no') } },
+        direct: { resolve: async () => { order.push('direct'); return TRACK } },
+      },
+      async () => { order.push('browser'); return TRACK },
+    )
+    const res = await app.inject({ url: '/v1/track/abc' })
+    expect(res.headers['x-source']).toBe('direct')
+    expect(order).toEqual(['api', 'direct'])
+  })
+
+  it('answers 404 only on the browser\'s word, never the direct path\'s', async () => {
+    let extracted = 0
+    const app = withPaths({ direct: failingDirect('not_found') }, async () => { extracted++; throw new NotFoundError('gone') })
+    const res = await app.inject({ url: '/v1/track/gone2' })
+    expect(res.statusCode).toBe(404)
+    expect(extracted).toBe(1)
+  })
+
+  it('still answers from the browser when the direct client throws something unexpected', async () => {
+    const app = withPaths({ direct: { resolve: async () => { throw new TypeError('bug') } } }, async () => TRACK)
+    const res = await app.inject({ url: '/v1/track/abc' })
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['x-source']).toBe('browser')
   })
 })

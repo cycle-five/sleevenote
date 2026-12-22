@@ -19,6 +19,8 @@ export type Config = {
   poolWaitCapMs: number
   // null means the Spotify Web API fast path is off and the browser does everything.
   spotifyApi: { clientId: string; clientSecret: string; timeoutMs: number } | null
+  // null means the direct path is off. On by default; see "The direct path" in docs/design-notes.md.
+  direct: { timeoutMs: number; browserProfile: string; hashOverrides: Record<string, string> } | null
 }
 
 function num(raw: string | undefined, fallback: number): number {
@@ -59,6 +61,22 @@ export const DEFAULT_FAILURE_TTL_SECONDS = 5
 // is left of produceBudgetMs afterwards, so this is a cost paid before the
 // fallback, not a share of it.
 export const DEFAULT_SPOTIFY_API_TIMEOUT_MS = 15_000
+
+// Bounds the whole direct attempt (embed page, token, every pathfinder window).
+// Measured cost is expected well under a second; this is the ceiling a hung
+// connection pays before the browser gets the request.
+export const DEFAULT_DIRECT_TIMEOUT_MS = 10_000
+
+// A wreq-js browser profile: the TLS/HTTP2 fingerprint and default headers the
+// direct path presents. Tracks a current Chrome; DIRECT_BROWSER_PROFILE overrides.
+export const DEFAULT_BROWSER_PROFILE = 'chrome_142'
+
+// The operations whose hash an operator may pin, in the env var's spelling.
+const HASH_ENV: Record<string, string> = {
+  DIRECT_HASH_GET_TRACK: 'getTrack',
+  DIRECT_HASH_GET_ALBUM: 'getAlbum',
+  DIRECT_HASH_FETCH_PLAYLIST: 'fetchPlaylist',
+}
 
 // A compose file passes `${VAR:-}` through as '', which must read as unset.
 function setOrUndefined(raw: string | undefined): string | undefined {
@@ -104,6 +122,40 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     spotifyApi = { clientId, clientSecret, timeoutMs }
   }
 
+  const directSwitch = (setOrUndefined(env.DIRECT_FETCH) ?? 'on').toLowerCase()
+  if (directSwitch !== 'on' && directSwitch !== 'off') {
+    throw new Error(`DIRECT_FETCH must be "on" or "off", got ${JSON.stringify(env.DIRECT_FETCH)}`)
+  }
+  let direct: Config['direct'] = null
+  if (directSwitch === 'on') {
+    // Both fast paths run before the browser, so both come out of its share.
+    // Left unset, the timeout shrinks with a short budget the way the wait cap
+    // does, so lowering PRODUCE_BUDGET_MS alone never trips the check below.
+    const room = produceBudgetMs - poolWaitCapMs - (spotifyApi?.timeoutMs ?? 0)
+    const rawTimeout = setOrUndefined(env.DIRECT_TIMEOUT_MS)
+    const timeoutMs =
+      rawTimeout === undefined
+        ? Math.max(1, Math.min(DEFAULT_DIRECT_TIMEOUT_MS, Math.floor(room / 2)))
+        : num(rawTimeout, DEFAULT_DIRECT_TIMEOUT_MS)
+    if (rawTimeout !== undefined && timeoutMs >= room) {
+      throw new Error(
+        `DIRECT_TIMEOUT_MS (${timeoutMs})${spotifyApi ? ` plus SPOTIFY_API_TIMEOUT_MS (${spotifyApi.timeoutMs})` : ''} plus the pool wait cap (${poolWaitCapMs}) must be below PRODUCE_BUDGET_MS (${produceBudgetMs}): the browser fallback would have no room`,
+      )
+    }
+    const hashOverrides: Record<string, string> = {}
+    for (const [key, op] of Object.entries(HASH_ENV)) {
+      const raw = setOrUndefined(env[key])
+      if (raw === undefined) continue
+      if (!/^[0-9a-f]{64}$/.test(raw)) throw new Error(`${key} must be a 64-character lowercase hex sha256`)
+      hashOverrides[op] = raw
+    }
+    direct = {
+      timeoutMs,
+      browserProfile: setOrUndefined(env.DIRECT_BROWSER_PROFILE) ?? DEFAULT_BROWSER_PROFILE,
+      hashOverrides,
+    }
+  }
+
   return {
     port: num(env.PORT, 3000),
     // The service used to construct Fastify with no logger at all, which made
@@ -147,5 +199,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     browserMaxRelaunchFailures: num(env.BROWSER_MAX_RELAUNCH_FAILURES, 5),
     poolWaitCapMs,
     spotifyApi,
+    direct,
   }
 }
