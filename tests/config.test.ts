@@ -83,3 +83,37 @@ describe('loadConfig: the Spotify API fast path', () => {
     })).toThrow(/SPOTIFY_API_TIMEOUT_MS/)
   })
 })
+
+describe('loadConfig: the direct path', () => {
+  it('is on by default, with a ten second ceiling and no pinned hashes', () => {
+    expect(loadConfig({}).direct).toEqual({ timeoutMs: 10_000, browserProfile: 'chrome_142', hashOverrides: {} })
+  })
+  it('turns off with DIRECT_FETCH=off, in any case', () => {
+    expect(loadConfig({ DIRECT_FETCH: 'off' }).direct).toBeNull()
+    expect(loadConfig({ DIRECT_FETCH: 'OFF' }).direct).toBeNull()
+  })
+  it('refuses a switch value it does not know rather than guessing', () => {
+    expect(() => loadConfig({ DIRECT_FETCH: 'yes' })).toThrow(/DIRECT_FETCH/)
+  })
+  it('reads the timeout, the browser profile and pinned hashes', () => {
+    const cfg = loadConfig({
+      DIRECT_TIMEOUT_MS: '3000',
+      DIRECT_BROWSER_PROFILE: 'firefox_139',
+      DIRECT_HASH_GET_TRACK: 'c'.repeat(64),
+    })
+    expect(cfg.direct).toEqual({ timeoutMs: 3000, browserProfile: 'firefox_139', hashOverrides: { getTrack: 'c'.repeat(64) } })
+  })
+  it('refuses a pinned hash that is not a sha256', () => {
+    expect(() => loadConfig({ DIRECT_HASH_FETCH_PLAYLIST: 'nope' })).toThrow(/DIRECT_HASH_FETCH_PLAYLIST/)
+  })
+  it('shrinks its default timeout with a short budget instead of refusing to start', () => {
+    const cfg = loadConfig({ PRODUCE_BUDGET_MS: '5000' })
+    expect(cfg.direct!.timeoutMs).toBeLessThan(5000 - cfg.poolWaitCapMs)
+  })
+  it('refuses an explicit timeout that, with the API attempt, leaves the browser no room', () => {
+    expect(() => loadConfig({
+      SPOTIFY_CLIENT_ID: 'id', SPOTIFY_CLIENT_SECRET: 'sec',
+      SPOTIFY_API_TIMEOUT_MS: '60000', DIRECT_TIMEOUT_MS: '60000', PRODUCE_BUDGET_MS: '130000',
+    })).toThrow(/DIRECT_TIMEOUT_MS/)
+  })
+})

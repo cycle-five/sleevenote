@@ -10,6 +10,7 @@ import {
   playlistTotalCount,
 } from './normalize.js'
 import type { Album, Playlist, Recorded, Track } from './types.js'
+import { notePathfinderRequest } from './pathfinder-ops.js'
 
 // Five distinct failures, never collapsed into one. A 404 means Spotify
 // answered the page non-2xx and the entity is genuinely gone; the others mean
@@ -354,7 +355,6 @@ export async function recordResponses(
   // rest of this function, and the pagination branch below would not compile.
   const templates: QueryTemplate[] = []
   const onRequest = (request: Request): void => {
-    if (templates.length > 0) return
     if (!request.url().startsWith(PATHFINDER_URL)) return
     let body: unknown
     try {
@@ -362,6 +362,10 @@ export async function recordResponses(
     } catch {
       return // Not JSON we can repeat.
     }
+    // Every operation the web player issues today, so the direct path's
+    // persisted-query hashes follow Spotify's rotations. See pathfinder-ops.ts.
+    notePathfinderRequest(body)
+    if (templates.length > 0) return
     if (!isWindowedQuery(request.url(), body)) return
     templates.push({ url: request.url(), headers: request.headers(), body: body as Record<string, unknown> })
   }

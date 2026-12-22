@@ -1,6 +1,6 @@
 {
   "name": "sleevenote",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Resolve a music-entity URL to normalized metadata. No provider API key.",
   "directories": {
     "doc": "docs"
@@ -10,7 +10,9 @@
     "test:live": "SLEEVENOTE_LIVE=1 vitest run tests/live.smoke.test.ts",
     "test:live:api": "SLEEVENOTE_LIVE=1 vitest run tests/live.api.test.ts",
     "build": "tsc",
-    "start": "node dist/src/index.js"
+    "start": "node dist/src/index.js",
+    "test:live:direct": "SLEEVENOTE_LIVE=1 vitest run tests/live.direct.test.ts",
+    "probe:direct": "tsx tools/probe-direct.ts"
   },
   "repository": {
     "type": "git",
@@ -39,5 +41,8 @@
     "fastify": "^5.12.1",
     "ioredis": "^6.0.0",
     "playwright": "^1.62.1"
+  },
+  "optionalDependencies": {
+    "wreq-js": "^3.3.0"
   }
 }
